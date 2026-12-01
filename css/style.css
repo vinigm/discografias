@@ -204,6 +204,42 @@ body {
   box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.06);
 }
 
+.page-head-compact {
+  margin-bottom: 14px;
+}
+
+/* Sticky filter + search + A-Z bar (albuns.html) */
+.albums-sticky-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 9;
+  background: rgba(250, 250, 250, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 12px 0 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.albums-sticky-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.albums-sticky-bar .filter-bar {
+  margin-bottom: 0;
+}
+
+.albums-sticky-bar .alpha-ruler {
+  margin-bottom: 0;
+}
+
 /* Filter bar (Escutado / Quero ouvir) */
 .filter-bar {
   display: inline-flex;
@@ -310,7 +346,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 196px;
 }
 
 .letter-header {
@@ -1218,15 +1254,21 @@ a.ranking-row:hover {
 }
 
 .decade-ruler {
+  position: sticky;
+  top: 68px;
+  z-index: 9;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   padding: 8px 10px;
   margin-bottom: 32px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .decade-jump {
@@ -1291,7 +1333,7 @@ a.ranking-row:hover {
 .timeline-decade {
   position: relative;
   padding-bottom: 28px;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 136px;
 }
 
 .timeline-decade:last-child {

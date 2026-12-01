@@ -27,12 +27,27 @@
   </header>
 
   <main class="container main-content">
-    <section class="page-head">
+    <section class="page-head page-head-compact">
       <div>
         <h1 class="page-title">Álbuns</h1>
         <p id="albums-count" class="section-subtitle">Carregando...</p>
       </div>
-      <div class="page-controls">
+    </section>
+
+    <div class="albums-sticky-bar">
+      <div class="albums-sticky-top">
+        <div class="filter-bar" role="tablist" aria-label="Filtrar álbuns por status">
+          <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+            Todos <span class="filter-count" data-count="all">0</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
+            Escutado <span class="filter-count" data-count="listened">0</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
+            Quero ouvir <span class="filter-count" data-count="want">0</span>
+          </button>
+        </div>
+
         <input
           type="search"
           id="album-search"
@@ -41,21 +56,9 @@
           aria-label="Filtrar por banda ou álbum"
         >
       </div>
-    </section>
 
-    <div class="filter-bar" role="tablist" aria-label="Filtrar álbuns por status">
-      <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
-        Todos <span class="filter-count" data-count="all">0</span>
-      </button>
-      <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
-        Escutado <span class="filter-count" data-count="listened">0</span>
-      </button>
-      <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
-        Quero ouvir <span class="filter-count" data-count="want">0</span>
-      </button>
+      <nav id="alpha-ruler" class="alpha-ruler" aria-label="Atalho alfabético por banda"></nav>
     </div>
-
-    <nav id="alpha-ruler" class="alpha-ruler" aria-label="Atalho alfabético por banda"></nav>
 
     <div id="albums-list" class="albums-catalog" aria-live="polite">
       <p class="loading-text">Carregando álbuns...</p>
