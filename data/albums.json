@@ -1,0 +1,25 @@
+[
+  {
+    "id": "dream-theater-awake-1994",
+    "title": "Awake",
+    "artist": "Dream Theater",
+    "year": 1994,
+    "genre": "Metal",
+    "cover": "assets/covers/dream-theater-awake.jpg",
+    "featured": true,
+    "listenedAt": "2026-12-01",
+    "tracks": [
+      { "number": 1, "title": "6:00", "duration": "5:31", "rating": null },
+      { "number": 2, "title": "Caught In a Web", "duration": "5:28", "rating": null },
+      { "number": 3, "title": "Innocence Faded", "duration": "5:42", "rating": null },
+      { "number": 4, "title": "Erotomania", "duration": "6:44", "rating": null },
+      { "number": 5, "title": "Voices", "duration": "9:54", "rating": null },
+      { "number": 6, "title": "The Silent Man", "duration": "3:48", "rating": null },
+      { "number": 7, "title": "The Mirror", "duration": "6:45", "rating": null },
+      { "number": 8, "title": "Lie", "duration": "6:34", "rating": null },
+      { "number": 9, "title": "Lifting Shadows Off a Dream", "duration": "6:05", "rating": null },
+      { "number": 10, "title": "Scarred", "duration": "10:59", "rating": null },
+      { "number": 11, "title": "Space-Dye Vest", "duration": "7:29", "rating": null }
+    ]
+  }
+]
