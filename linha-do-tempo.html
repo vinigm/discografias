@@ -27,7 +27,7 @@
   </header>
 
   <main class="container main-content">
-    <section class="page-head">
+    <section class="page-head page-head-compact">
       <div>
         <h1 class="page-title">Linha do Tempo</h1>
         <p id="timeline-summary" class="section-subtitle">1900 — 2026 · Carregando...</p>
@@ -40,11 +40,10 @@
       </div>
     </section>
 
-    <div class="timeline-filters-row">
-      <div id="genre-filter-bar" class="filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
+    <div class="timeline-sticky-bar">
+      <div id="genre-filter-bar" class="filter-bar genre-filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
+      <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
     </div>
-
-    <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
 
     <div id="timeline-container" class="timeline" aria-live="polite">
       <p class="loading-text">Carregando linha do tempo...</p>
