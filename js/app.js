@@ -436,7 +436,10 @@
     const scoreNum = average === null ? "—" : average.toFixed(1);
     const emptyClass = average === null ? " is-empty" : "";
 
+    const caption = album.year ? `${album.year} - ${album.title}` : album.title;
+
     tile.innerHTML = `
+      <span class="tile-caption">${escapeHtml(caption)}</span>
       <div class="tile-cover-wrap">
         <img
           src="${escapeHtml(album.cover)}"

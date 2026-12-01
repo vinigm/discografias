@@ -315,10 +315,26 @@ body {
 .album-tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   color: inherit;
-  group: tile;
+  min-width: 0;
+}
+
+.tile-caption {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.album-tile:hover .tile-caption {
+  color: var(--ink);
 }
 
 .tile-cover-wrap {
