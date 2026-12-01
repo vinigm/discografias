@@ -521,9 +521,26 @@
       return a.localeCompare(b, "pt-BR");
     });
 
+    const alphaRuler = document.getElementById("alpha-ruler");
+    if (alphaRuler) {
+      alphaRuler.innerHTML = "";
+      sortedLetters.forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "alpha-jump";
+        btn.textContent = letter;
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(`letter-${letter === "#" ? "num" : letter}`);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        alphaRuler.appendChild(btn);
+      });
+    }
+
     for (const letter of sortedLetters) {
       const letterSection = document.createElement("section");
       letterSection.className = "letter-group";
+      letterSection.id = `letter-${letter === "#" ? "num" : letter}`;
       letterSection.setAttribute("aria-label", `Bandas com a letra ${letter}`);
 
       letterSection.innerHTML = `
@@ -623,33 +640,25 @@
 
   function renderTimelineAlbumCard(album) {
     const { average } = computeAlbumScore(album);
-    const status = getAlbumStatus(album);
-    const statusText = status === "listened" ? "Escutado" : "Quero ouvir";
-    const scoreNum = average === null ? "—" : average.toFixed(1);
-    const emptyClass = average === null ? " is-empty" : "";
+    const scoreMarkup =
+      average !== null ? `<span class="timeline-album-score">${average.toFixed(1)}</span>` : "";
 
     const link = document.createElement("a");
     link.className = "timeline-album-card";
     link.href = `index.html?album=${encodeURIComponent(album.id)}`;
+    link.title = `${album.artist} — ${album.title} (${album.year})`;
     link.innerHTML = `
       <img
         src="${escapeHtml(album.cover)}"
-        alt="Capa de ${escapeHtml(album.title)} — ${escapeHtml(album.artist)}"
+        alt="${escapeHtml(album.title)} — ${escapeHtml(album.artist)}"
         class="timeline-cover"
         loading="lazy"
       >
       <div class="timeline-album-info">
-        <span class="timeline-album-title" title="${escapeHtml(album.title)}">${escapeHtml(album.title)}</span>
         <span class="timeline-album-artist">${escapeHtml(album.artist)}</span>
-        <div class="timeline-album-tags">
-          ${album.genre ? `<span class="timeline-tag">${escapeHtml(album.genre)}</span>` : ""}
-          <span class="timeline-tag${status === "listened" ? " is-listened" : ""}">${statusText}</span>
-        </div>
+        <span class="timeline-album-title">${escapeHtml(album.title)}</span>
       </div>
-      <div class="timeline-album-score">
-        <span class="timeline-score-num${emptyClass}">${scoreNum}</span>
-        <span class="timeline-score-scale">/ 10</span>
-      </div>
+      ${scoreMarkup}
     `;
     return link;
   }

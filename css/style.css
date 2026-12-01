@@ -212,8 +212,49 @@ body {
   padding: 4px;
   background: #f0f0f0;
   border-radius: 999px;
-  margin-bottom: 32px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
+}
+
+/* Alphabet jump bar (albuns.html) */
+.alpha-ruler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.alpha-jump {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.alpha-jump:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.alpha-ruler:empty {
+  display: none;
 }
 
 .filter-pill {
@@ -269,6 +310,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  scroll-margin-top: 84px;
 }
 
 .letter-header {
@@ -909,135 +951,96 @@ body {
 .decade-years {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 .timeline-year-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
   align-items: start;
 }
 
 .timeline-year-label {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
-  padding-top: 14px;
+  padding-top: 8px;
 }
 
 .timeline-year-items {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .timeline-album-card {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 10px;
+  gap: 7px;
+  padding: 4px 9px 4px 4px;
+  max-width: 245px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   text-decoration: none;
   color: inherit;
-  box-shadow: var(--shadow-card);
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .timeline-album-card:hover {
-  transform: translateY(-2px);
-  border-color: #d0d0d0;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+  border-color: #c8c8c8;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
 }
 
 .timeline-cover {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
   object-fit: cover;
   flex-shrink: 0;
   background: #ececec;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .timeline-album-info {
   min-width: 0;
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.timeline-album-title {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: 0;
+  line-height: 1.2;
 }
 
 .timeline-album-artist {
-  font-size: 0.83rem;
-  font-weight: 500;
+  font-size: 0.68rem;
+  font-weight: 600;
   color: var(--accent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.timeline-album-tags {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  flex-wrap: wrap;
-}
-
-.timeline-tag {
-  font-size: 0.7rem;
+.timeline-album-title {
+  font-size: 0.74rem;
   font-weight: 500;
-  color: var(--ink-muted);
-  background: var(--bg);
-  border: 1px solid var(--border-subtle);
-  padding: 1px 6px;
-  border-radius: 999px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.timeline-tag.is-listened {
-  color: #166534;
-  background: #f0fdf4;
-  border-color: #dcfce7;
 }
 
 .timeline-album-score {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 1px 5px;
   white-space: nowrap;
   flex-shrink: 0;
-  padding-left: 4px;
-}
-
-.timeline-score-num {
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.timeline-score-num.is-empty {
-  color: var(--ink-muted);
-  font-weight: 500;
-}
-
-.timeline-score-scale {
-  font-size: 0.75rem;
-  color: var(--ink-muted);
 }
 
 /* Responsive */
@@ -1102,14 +1105,14 @@ body {
 
   .timeline-year-row {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
   }
 
   .timeline-year-label {
     padding-top: 0;
   }
 
-  .timeline-year-items {
-    grid-template-columns: 1fr;
+  .timeline-album-card {
+    max-width: 100%;
   }
 }
