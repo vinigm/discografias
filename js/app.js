@@ -37,9 +37,19 @@
 
   function getAlbumStatus(album) {
     if (Object.prototype.hasOwnProperty.call(savedStatuses, album.id)) {
-      return savedStatuses[album.id];
+      const s = savedStatuses[album.id];
+      if (s === "listened" || s === "listening" || s === "want") return s;
     }
-    return album.status === "want" ? "want" : "listened";
+    if (album.status === "listening" || album.status === "want" || album.status === "listened") {
+      return album.status;
+    }
+    return "listened";
+  }
+
+  function getStatusLabel(status) {
+    if (status === "listening") return "Ouvindo agora";
+    if (status === "want") return "Quero ouvir";
+    return "Escutado";
   }
 
   function setAlbumStatus(albumId, status) {
@@ -219,6 +229,7 @@
 
         <div class="status-toggle" role="group" aria-label="Status do álbum">
           <button type="button" class="status-btn${status === "listened" ? " active" : ""}" data-status-value="listened">Escutado</button>
+          <button type="button" class="status-btn${status === "listening" ? " active" : ""}" data-status-value="listening">Ouvindo</button>
           <button type="button" class="status-btn${status === "want" ? " active" : ""}" data-status-value="want">Quero ouvir</button>
         </div>
 
@@ -276,7 +287,14 @@
         card.querySelectorAll(".status-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.statusValue === nextStatus);
         });
-        flashSaved(nextStatus === "listened" ? 'Marcado como "Escutado"' : 'Marcado como "Quero ouvir"');
+        flashSaved(`Marcado como "${getStatusLabel(nextStatus)}"`);
+
+        // Update page eyebrow if viewing a single album on ouvindo-agora.html?album=...
+        const eyebrowEl = document.querySelector(".section-intro .eyebrow");
+        const params = new URLSearchParams(window.location.search);
+        if (eyebrowEl && params.get("album")) {
+          eyebrowEl.textContent = getStatusLabel(nextStatus);
+        }
       });
     });
 
@@ -378,36 +396,59 @@
 
     const params = new URLSearchParams(window.location.search);
     const requestedId = params.get("album");
+    const introSection = document.querySelector(".section-intro");
 
-    let targetAlbum = null;
     if (requestedId) {
-      targetAlbum = albumsCatalog.find((a) => a.id === requestedId) || null;
-    }
-    if (!targetAlbum) {
-      targetAlbum = albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
-    }
+      const targetAlbum = albumsCatalog.find((a) => a.id === requestedId);
+      if (!targetAlbum) {
+        container.innerHTML = '<p class="empty-state">Álbum não encontrado.</p>';
+        return;
+      }
 
-    if (!targetAlbum) {
-      container.innerHTML = '<p class="empty-state">Nenhum álbum cadastrado ainda.</p>';
+      if (introSection) {
+        const statusLabel = getStatusLabel(getAlbumStatus(targetAlbum));
+        introSection.innerHTML = `
+          <div class="intro-top-row">
+            <span class="eyebrow">${escapeHtml(statusLabel)}</span>
+            <a href="albuns.html" class="back-link">&larr; Voltar para Álbuns</a>
+          </div>
+          <p class="section-subtitle">Dê uma nota de 0 a 10 para cada faixa — marque como <strong>Ouvindo</strong> para manter na página Ouvindo agora.</p>
+        `;
+      }
+      document.title = `${targetAlbum.title} — ${targetAlbum.artist} · Discografias`;
+      container.innerHTML = "";
+      container.appendChild(renderAlbumCard(targetAlbum));
       return;
     }
 
-    // Update intro header if user navigated to a specific album from Álbuns or Linha do Tempo
-    const introSection = document.querySelector(".section-intro");
-    if (introSection && requestedId && !targetAlbum.featured) {
-      const statusLabel = getAlbumStatus(targetAlbum) === "want" ? "Quero ouvir" : "Escutado";
+    const listeningAlbums = albumsCatalog.filter((a) => getAlbumStatus(a) === "listening");
+
+    if (introSection) {
+      const countText =
+        listeningAlbums.length > 0
+          ? `${listeningAlbums.length} ${
+              listeningAlbums.length === 1 ? "álbum na fila" : "álbuns na fila"
+            } · dê notas de 0 a 10 para cada faixa e marque como Escutado ao finalizar.`
+          : 'Nenhum álbum marcado como "Ouvindo agora".';
       introSection.innerHTML = `
-        <div class="intro-top-row">
-          <span class="eyebrow">${escapeHtml(statusLabel)}</span>
-          <a href="albuns.html" class="back-link">&larr; Voltar para Álbuns</a>
-        </div>
-        <p class="section-subtitle">Dê uma nota de 0 a 10 para cada faixa — a nota final do álbum é calculada automaticamente.</p>
+        <span class="eyebrow">Ouvindo agora</span>
+        <p class="section-subtitle">${countText}</p>
       `;
-      document.title = `${targetAlbum.title} — ${targetAlbum.artist} · Discografias`;
     }
 
     container.innerHTML = "";
-    container.appendChild(renderAlbumCard(targetAlbum));
+    if (listeningAlbums.length === 0) {
+      container.innerHTML = `
+        <p class="empty-state">
+          Nenhum álbum em "Ouvindo agora". Abra qualquer álbum em <a href="albuns.html" style="color: var(--accent); font-weight: 500; text-decoration: none;">Álbuns</a> e clique em <strong>Ouvindo</strong> para colocá-lo aqui.
+        </p>
+      `;
+      return;
+    }
+
+    listeningAlbums.forEach((album) => {
+      container.appendChild(renderAlbumCard(album));
+    });
   }
 
   function renderDashboardPage() {
@@ -424,14 +465,20 @@
     if (!bigNumbersEl || !genreListEl || !bandListEl) return;
 
     // Shortcut pill to "Ouvindo agora"
-    const featured = albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
-    if (shortcutEl && featured) {
+    const listeningQueue = albumsCatalog.filter((a) => getAlbumStatus(a) === "listening");
+    const firstListening = listeningQueue[0] || albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
+    if (shortcutEl && firstListening) {
+      const extraText = listeningQueue.length > 1 ? ` (+${listeningQueue.length - 1})` : "";
+      const labelText =
+        listeningQueue.length > 0
+          ? `${firstListening.artist} — ${firstListening.title}${extraText} →`
+          : "Escolher próximo álbum →";
       shortcutEl.innerHTML = `
         <a href="ouvindo-agora.html" class="now-playing-pill">
-          <img src="${escapeHtml(featured.cover)}" alt="" class="now-playing-thumb">
+          <img src="${escapeHtml(firstListening.cover)}" alt="" class="now-playing-thumb">
           <span class="now-playing-text">
             <span class="now-playing-label">Ouvindo agora</span>
-            <span class="now-playing-album">${escapeHtml(featured.artist)} — ${escapeHtml(featured.title)} &rarr;</span>
+            <span class="now-playing-album">${escapeHtml(labelText)}</span>
           </span>
         </a>
       `;
@@ -769,14 +816,17 @@
 
   function updateFilterCounts() {
     const total = albumsCatalog.length;
+    const listening = albumsCatalog.filter((a) => getAlbumStatus(a) === "listening").length;
     const listened = albumsCatalog.filter((a) => getAlbumStatus(a) === "listened").length;
     const want = albumsCatalog.filter((a) => getAlbumStatus(a) === "want").length;
 
     const allEl = document.querySelector('[data-count="all"]');
+    const listeningEl = document.querySelector('[data-count="listening"]');
     const listenedEl = document.querySelector('[data-count="listened"]');
     const wantEl = document.querySelector('[data-count="want"]');
 
     if (allEl) allEl.textContent = String(total);
+    if (listeningEl) listeningEl.textContent = String(listening);
     if (listenedEl) listenedEl.textContent = String(listened);
     if (wantEl) wantEl.textContent = String(want);
   }
@@ -926,14 +976,18 @@
     });
 
     const filterLabel =
-      currentFilter === "listened"
+      currentFilter === "listening"
+        ? "ouvindo agora"
+        : currentFilter === "listened"
         ? "escutados"
         : currentFilter === "want"
         ? "para ouvir"
         : "registrados";
 
     const singularFilterLabel =
-      currentFilter === "listened"
+      currentFilter === "listening"
+        ? "ouvindo agora"
+        : currentFilter === "listened"
         ? "escutado"
         : currentFilter === "want"
         ? "para ouvir"
@@ -1289,7 +1343,12 @@
     } else if (page === "albums") {
       const params = new URLSearchParams(window.location.search);
       const urlStatus = params.get("status");
-      if (urlStatus === "listened" || urlStatus === "want" || urlStatus === "all") {
+      if (
+        urlStatus === "listening" ||
+        urlStatus === "listened" ||
+        urlStatus === "want" ||
+        urlStatus === "all"
+      ) {
         currentFilter = urlStatus;
       }
       const urlQuery = params.get("q");

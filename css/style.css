@@ -634,7 +634,13 @@ body {
   color: var(--ink-muted);
 }
 
-/* Featured / Detail Album card (index.html) */
+/* Featured / Detail Album card (ouvindo-agora.html) */
+.album-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
 .album-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -699,8 +705,8 @@ body {
 /* Status toggle inside album detail */
 .status-toggle {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
   padding: 3px;
   background: #f0f0f0;
   border-radius: 8px;
@@ -711,12 +717,13 @@ body {
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--ink-secondary);
-  padding: 6px 8px;
+  padding: 6px 4px;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -729,6 +736,10 @@ body {
   color: var(--ink);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.status-btn.active[data-status-value="listening"] {
+  color: var(--accent);
 }
 
 /* Final Score Card */
