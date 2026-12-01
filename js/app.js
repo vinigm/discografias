@@ -1112,25 +1112,31 @@
     if (!bar) return;
 
     const source = statusScopedAlbums || albumsCatalog;
-    const genreCounts = new Map();
+    const genreArtists = new Map();
+    const allArtists = new Set();
+
     for (const album of source) {
       const genre = (album.genre || "Sem gênero").trim();
-      genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
+      if (!genreArtists.has(genre)) {
+        genreArtists.set(genre, new Set());
+      }
+      genreArtists.get(genre).add(album.artist);
+      allArtists.add(album.artist);
     }
-    if (currentGenre !== "all" && !genreCounts.has(currentGenre)) {
-      genreCounts.set(currentGenre, 0);
+    if (currentGenre !== "all" && !genreArtists.has(currentGenre)) {
+      genreArtists.set(currentGenre, new Set());
     }
 
-    const sortedGenres = Array.from(genreCounts.keys()).sort((a, b) =>
+    const sortedGenres = Array.from(genreArtists.keys()).sort((a, b) =>
       a.localeCompare(b, "pt-BR", { sensitivity: "base" })
     );
 
     const items = [
-      { value: "all", label: "Todos os gêneros", count: source.length },
+      { value: "all", label: "Todos os gêneros", count: allArtists.size },
       ...sortedGenres.map((genre) => ({
         value: genre,
         label: genre,
-        count: genreCounts.get(genre),
+        count: genreArtists.get(genre).size,
       })),
     ];
 
@@ -1141,6 +1147,7 @@
       btn.className = `filter-pill${currentGenre === item.value ? " active" : ""}`;
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(currentGenre === item.value));
+      btn.title = `${item.label}: ${item.count} ${item.count === 1 ? "artista" : "artistas"}`;
       btn.innerHTML = `${escapeHtml(item.label)} <span class="filter-count">${item.count}</span>`;
       btn.addEventListener("click", () => {
         currentGenre = item.value;
