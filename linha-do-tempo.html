@@ -52,15 +52,31 @@
             <h1 class="page-title">Linha do Tempo</h1>
             <p id="timeline-summary" class="section-subtitle">1900 — 2026 · Carregando...</p>
           </div>
-          <div class="timeline-head-controls">
+        </section>
+
+        <div class="timeline-sticky-bar">
+          <div class="timeline-sticky-top">
+            <div class="filter-bar timeline-status-bar" role="tablist" aria-label="Filtrar álbuns por status">
+              <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+                Todos <span class="filter-count" data-count="all">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter="listening" role="tab" aria-selected="false">
+                Ouvindo agora <span class="filter-count" data-count="listening">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
+                Escutado <span class="filter-count" data-count="listened">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
+                Quero ouvir <span class="filter-count" data-count="want">0</span>
+              </button>
+            </div>
+
             <label class="toggle-empty-label">
               <input type="checkbox" id="toggle-empty-decades" checked>
               <span>Mostrar décadas vazias</span>
             </label>
           </div>
-        </section>
 
-        <div class="timeline-sticky-bar">
           <div id="genre-filter-bar" class="filter-bar genre-filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
           <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
         </div>

@@ -1442,6 +1442,23 @@ a.ranking-row:hover {
   gap: 8px;
 }
 
+.timeline-sticky-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timeline-status-bar {
+  margin-bottom: 0;
+}
+
+.timeline-status-bar .filter-pill {
+  font-size: 0.82rem;
+  padding: 5px 11px;
+}
+
 .genre-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1531,7 +1548,7 @@ a.ranking-row:hover {
 .timeline-decade {
   position: relative;
   padding-bottom: 28px;
-  scroll-margin-top: 230px;
+  scroll-margin-top: 264px;
 }
 
 .timeline-decade:last-child {

@@ -1107,14 +1107,18 @@
     return decades;
   }
 
-  function renderTimelineGenreFilters() {
+  function renderTimelineGenreFilters(statusScopedAlbums) {
     const bar = document.getElementById("genre-filter-bar");
     if (!bar) return;
 
+    const source = statusScopedAlbums || albumsCatalog;
     const genreCounts = new Map();
-    for (const album of albumsCatalog) {
+    for (const album of source) {
       const genre = (album.genre || "Sem gênero").trim();
       genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
+    }
+    if (currentGenre !== "all" && !genreCounts.has(currentGenre)) {
+      genreCounts.set(currentGenre, 0);
     }
 
     const sortedGenres = Array.from(genreCounts.keys()).sort((a, b) =>
@@ -1122,7 +1126,7 @@
     );
 
     const items = [
-      { value: "all", label: "Todos os gêneros", count: albumsCatalog.length },
+      { value: "all", label: "Todos os gêneros", count: source.length },
       ...sortedGenres.map((genre) => ({
         value: genre,
         label: genre,
@@ -1140,7 +1144,6 @@
       btn.innerHTML = `${escapeHtml(item.label)} <span class="filter-count">${item.count}</span>`;
       btn.addEventListener("click", () => {
         currentGenre = item.value;
-        renderTimelineGenreFilters();
         renderTimelinePage();
       });
       bar.appendChild(btn);
@@ -1178,14 +1181,24 @@
     const summaryEl = document.getElementById("timeline-summary");
     if (!container || !ruler || !summaryEl) return;
 
-    const genreScoped = albumsCatalog.filter((album) => {
+    const inRange = albumsCatalog.filter((album) => {
       const year = Number(album.year);
-      if (!Number.isFinite(year) || year < TIMELINE_START_YEAR || year > TIMELINE_END_YEAR) {
-        return false;
-      }
-      if (currentGenre === "all") return true;
-      return (album.genre || "Sem gênero").trim() === currentGenre;
+      return Number.isFinite(year) && year >= TIMELINE_START_YEAR && year <= TIMELINE_END_YEAR;
     });
+
+    updateFilterCounts();
+
+    const statusScoped =
+      currentFilter === "all"
+        ? inRange
+        : inRange.filter((album) => getAlbumStatus(album) === currentFilter);
+
+    renderTimelineGenreFilters(statusScoped);
+
+    const genreScoped =
+      currentGenre === "all"
+        ? statusScoped
+        : statusScoped.filter((album) => (album.genre || "Sem gênero").trim() === currentGenre);
 
     renderBandsSidebar(genreScoped, renderTimelinePage);
 
@@ -1194,12 +1207,14 @@
         ? genreScoped.filter((album) => selectedBands.has(album.artist))
         : genreScoped;
 
+    const statusSuffix =
+      currentFilter === "all" ? "" : ` · ${getStatusLabel(currentFilter)}`;
     const genreSuffix = currentGenre === "all" ? "" : ` · ${currentGenre}`;
     const bandSuffix =
       selectedBands.size > 0
         ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda" : "bandas"}`
         : "";
-    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${genreSuffix}${bandSuffix} · ${filtered.length} ${
+    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${statusSuffix}${genreSuffix}${bandSuffix} · ${filtered.length} ${
       filtered.length === 1 ? "álbum" : "álbuns"
     }`;
 
@@ -1394,10 +1409,37 @@
       }
     } else if (page === "timeline") {
       const params = new URLSearchParams(window.location.search);
+      const urlStatus = params.get("status");
+      if (
+        urlStatus === "listening" ||
+        urlStatus === "listened" ||
+        urlStatus === "want" ||
+        urlStatus === "all"
+      ) {
+        currentFilter = urlStatus;
+      }
       const urlGenre = params.get("genre");
       if (urlGenre) {
         currentGenre = urlGenre;
       }
+
+      const statusPills = document.querySelectorAll(".timeline-status-bar .filter-pill");
+      statusPills.forEach((pill) => {
+        const isActive = pill.dataset.filter === currentFilter;
+        pill.classList.toggle("active", isActive);
+        pill.setAttribute("aria-selected", String(isActive));
+
+        pill.addEventListener("click", () => {
+          currentFilter = pill.dataset.filter;
+          statusPills.forEach((p) => {
+            const active = p.dataset.filter === currentFilter;
+            p.classList.toggle("active", active);
+            p.setAttribute("aria-selected", String(active));
+          });
+          renderTimelinePage();
+        });
+      });
+
       const toggleEmpty = document.getElementById("toggle-empty-decades");
       if (toggleEmpty) {
         showEmptyDecades = toggleEmpty.checked;
@@ -1407,7 +1449,6 @@
         });
       }
       wireBandsSidebarControls(renderTimelinePage);
-      renderTimelineGenreFilters();
       renderTimelinePage();
     }
   }
