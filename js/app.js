@@ -10,6 +10,7 @@
   let currentQuery = "";
   let currentGenre = "all";
   let showEmptyDecades = true;
+  let showUnratedBands = false;
 
   const TIMELINE_START_YEAR = 1900;
   const TIMELINE_END_YEAR = 2026;
@@ -370,7 +371,7 @@
     return card;
   }
 
-  function renderHomePage() {
+  function renderListeningPage() {
     const container = document.getElementById("featured-album");
     if (!container) return;
 
@@ -390,7 +391,7 @@
       return;
     }
 
-    // Update intro header if user navigated to a specific album from Álbuns
+    // Update intro header if user navigated to a specific album from Álbuns or Linha do Tempo
     const introSection = document.querySelector(".section-intro");
     if (introSection && requestedId && !targetAlbum.featured) {
       const statusLabel = getAlbumStatus(targetAlbum) === "want" ? "Quero ouvir" : "Escutado";
@@ -406,6 +407,360 @@
 
     container.innerHTML = "";
     container.appendChild(renderAlbumCard(targetAlbum));
+  }
+
+  function renderDashboardPage() {
+    const bigNumbersEl = document.getElementById("big-numbers");
+    const subtitleEl = document.getElementById("dashboard-subtitle");
+    const shortcutEl = document.getElementById("now-playing-shortcut");
+    const genreListEl = document.getElementById("genre-rankings");
+    const bandListEl = document.getElementById("band-rankings");
+    const stylesBadgeEl = document.getElementById("styles-count-badge");
+    const topAlbumsSection = document.getElementById("top-albums-section");
+    const topAlbumsListEl = document.getElementById("top-albums-list");
+    const topAlbumsMetaEl = document.getElementById("top-albums-meta");
+    if (!bigNumbersEl || !genreListEl || !bandListEl) return;
+
+    // Shortcut pill to "Ouvindo agora"
+    const featured = albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
+    if (shortcutEl && featured) {
+      shortcutEl.innerHTML = `
+        <a href="ouvindo-agora.html" class="now-playing-pill">
+          <img src="${escapeHtml(featured.cover)}" alt="" class="now-playing-thumb">
+          <span class="now-playing-text">
+            <span class="now-playing-label">Ouvindo agora</span>
+            <span class="now-playing-album">${escapeHtml(featured.artist)} — ${escapeHtml(featured.title)} &rarr;</span>
+          </span>
+        </a>
+      `;
+    }
+
+    // Aggregate per-album, per-band, and per-genre scores
+    const scoredAlbums = albumsCatalog.map((album) => ({
+      album,
+      status: getAlbumStatus(album),
+      ...computeAlbumScore(album),
+    }));
+
+    const ratedAlbums = scoredAlbums.filter((item) => item.average !== null);
+    const listenedCount = scoredAlbums.filter((item) => item.status === "listened").length;
+    const totalBands = new Set(albumsCatalog.map((a) => a.artist)).size;
+
+    if (subtitleEl) {
+      subtitleEl.textContent = `${ratedAlbums.length} ${
+        ratedAlbums.length === 1 ? "álbum avaliado" : "álbuns avaliados"
+      } · ${listenedCount} ${listenedCount === 1 ? "escutado" : "escutados"} · ${
+        albumsCatalog.length
+      } álbuns de ${totalBands} bandas`;
+    }
+
+    // Group by band
+    const bandMap = new Map();
+    for (const item of scoredAlbums) {
+      const name = item.album.artist;
+      if (!bandMap.has(name)) {
+        bandMap.set(name, { name, total: 0, rated: 0, sum: 0 });
+      }
+      const entry = bandMap.get(name);
+      entry.total += 1;
+      if (item.average !== null) {
+        entry.rated += 1;
+        entry.sum += item.average;
+      }
+    }
+    const bandStats = Array.from(bandMap.values()).map((b) => ({
+      ...b,
+      average: b.rated > 0 ? Math.round((b.sum / b.rated) * 10) / 10 : null,
+    }));
+    bandStats.sort((a, b) => {
+      if (a.average === null && b.average === null) {
+        return a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" });
+      }
+      if (a.average === null) return 1;
+      if (b.average === null) return -1;
+      return (
+        b.average - a.average ||
+        b.rated - a.rated ||
+        a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" })
+      );
+    });
+
+    // Group by genre / style
+    const genreMap = new Map();
+    for (const item of scoredAlbums) {
+      const name = (item.album.genre || "Sem gênero").trim();
+      if (!genreMap.has(name)) {
+        genreMap.set(name, { name, total: 0, rated: 0, sum: 0 });
+      }
+      const entry = genreMap.get(name);
+      entry.total += 1;
+      if (item.average !== null) {
+        entry.rated += 1;
+        entry.sum += item.average;
+      }
+    }
+    const genreStats = Array.from(genreMap.values()).map((g) => ({
+      ...g,
+      average: g.rated > 0 ? Math.round((g.sum / g.rated) * 10) / 10 : null,
+    }));
+    genreStats.sort((a, b) => {
+      if (a.average === null && b.average === null) {
+        return a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" });
+      }
+      if (a.average === null) return 1;
+      if (b.average === null) return -1;
+      return (
+        b.average - a.average ||
+        b.rated - a.rated ||
+        a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" })
+      );
+    });
+
+    // Top rated albums
+    const sortedRatedAlbums = ratedAlbums.slice().sort(
+      (a, b) =>
+        b.average - a.average ||
+        b.ratedCount - a.ratedCount ||
+        a.album.title.localeCompare(b.album.title, "pt-BR")
+    );
+
+    const bestBand = bandStats.find((b) => b.average !== null) || null;
+    const bestAlbum = sortedRatedAlbums[0] || null;
+    const bestGenre = genreStats.find((g) => g.average !== null) || null;
+    const overallAvg =
+      ratedAlbums.length > 0
+        ? Math.round(
+            (ratedAlbums.reduce((acc, item) => acc + item.average, 0) / ratedAlbums.length) * 10
+          ) / 10
+        : null;
+
+    // Render Big Numbers
+    const bestBandHtml = bestBand
+      ? `
+        <a href="albuns.html?q=${encodeURIComponent(bestBand.name)}" class="big-number-card">
+          <span class="big-number-label">Melhor banda</span>
+          <div class="big-number-body">
+            <div class="big-number-text">
+              <span class="big-number-value">${escapeHtml(bestBand.name)}</span>
+              <span class="big-number-sub">${bestBand.rated} de ${bestBand.total} ${bestBand.total === 1 ? "álbum" : "álbuns"}</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score">${bestBand.average.toFixed(1)}</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">média</span>
+          </div>
+        </a>
+      `
+      : `
+        <div class="big-number-card">
+          <span class="big-number-label">Melhor banda</span>
+          <div class="big-number-body">
+            <div class="big-number-text">
+              <span class="big-number-value is-empty">Sem avaliações</span>
+              <span class="big-number-sub">Avalie faixas para calcular</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score is-empty">—</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">${totalBands} bandas</span>
+          </div>
+        </div>
+      `;
+
+    const bestAlbumHtml = bestAlbum
+      ? `
+        <a href="ouvindo-agora.html?album=${encodeURIComponent(bestAlbum.album.id)}" class="big-number-card">
+          <span class="big-number-label">Melhor álbum</span>
+          <div class="big-number-body">
+            <img src="${escapeHtml(bestAlbum.album.cover)}" alt="" class="big-number-cover">
+            <div class="big-number-text">
+              <span class="big-number-value">${escapeHtml(bestAlbum.album.title)}</span>
+              <span class="big-number-sub">${escapeHtml(bestAlbum.album.artist)} · ${bestAlbum.album.year}</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score">${bestAlbum.average.toFixed(1)}</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">${bestAlbum.ratedCount}/${bestAlbum.totalCount} faixas</span>
+          </div>
+        </a>
+      `
+      : `
+        <a href="ouvindo-agora.html" class="big-number-card">
+          <span class="big-number-label">Melhor álbum</span>
+          <div class="big-number-body">
+            <div class="big-number-text">
+              <span class="big-number-value is-empty">Sem avaliações</span>
+              <span class="big-number-sub">Comece em Ouvindo agora</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score is-empty">—</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">${albumsCatalog.length} álbuns</span>
+          </div>
+        </a>
+      `;
+
+    const bestGenreHtml = bestGenre
+      ? `
+        <a href="linha-do-tempo.html?genre=${encodeURIComponent(bestGenre.name)}" class="big-number-card">
+          <span class="big-number-label">Melhor estilo</span>
+          <div class="big-number-body">
+            <div class="big-number-text">
+              <span class="big-number-value">${escapeHtml(bestGenre.name)}</span>
+              <span class="big-number-sub">${bestGenre.rated} de ${bestGenre.total} ${bestGenre.total === 1 ? "álbum" : "álbuns"}</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score">${bestGenre.average.toFixed(1)}</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">média</span>
+          </div>
+        </a>
+      `
+      : `
+        <div class="big-number-card">
+          <span class="big-number-label">Melhor estilo</span>
+          <div class="big-number-body">
+            <div class="big-number-text">
+              <span class="big-number-value is-empty">Sem avaliações</span>
+              <span class="big-number-sub">${genreStats.length} estilos no catálogo</span>
+            </div>
+          </div>
+          <div class="big-number-footer">
+            <div>
+              <span class="big-number-score is-empty">—</span>
+              <span class="big-number-score-scale">/ 10</span>
+            </div>
+            <span class="big-number-meta">${genreStats.length} gêneros</span>
+          </div>
+        </div>
+      `;
+
+    const overallHtml = `
+      <a href="albuns.html?status=listened" class="big-number-card">
+        <span class="big-number-label">Média geral</span>
+        <div class="big-number-body">
+          <div class="big-number-text">
+            <span class="big-number-value">${ratedAlbums.length} ${ratedAlbums.length === 1 ? "avaliado" : "avaliados"}</span>
+            <span class="big-number-sub">${listenedCount} ${listenedCount === 1 ? "escutado" : "escutados"} · ${albumsCatalog.length - listenedCount} para ouvir</span>
+          </div>
+        </div>
+        <div class="big-number-footer">
+          <div>
+            <span class="big-number-score${overallAvg === null ? " is-empty" : ""}">${overallAvg === null ? "—" : overallAvg.toFixed(1)}</span>
+            <span class="big-number-score-scale">/ 10</span>
+          </div>
+          <span class="big-number-meta">${albumsCatalog.length} total</span>
+        </div>
+      </a>
+    `;
+
+    bigNumbersEl.innerHTML = bestBandHtml + bestAlbumHtml + bestGenreHtml + overallHtml;
+
+    // Render Notas por estilo musical
+    if (stylesBadgeEl) {
+      const ratedGenresCount = genreStats.filter((g) => g.average !== null).length;
+      stylesBadgeEl.textContent = `${ratedGenresCount}/${genreStats.length} avaliados`;
+    }
+
+    genreListEl.innerHTML = "";
+    genreStats.forEach((genre, idx) => {
+      const widthPct = genre.average === null ? 0 : Math.min(100, Math.max(0, genre.average * 10));
+      const row = document.createElement("a");
+      row.className = `ranking-row${genre.average === null ? " is-unrated" : ""}`;
+      row.href = `linha-do-tempo.html?genre=${encodeURIComponent(genre.name)}`;
+      row.innerHTML = `
+        <span class="ranking-pos">${genre.average === null ? "·" : idx + 1}</span>
+        <div class="ranking-main">
+          <div class="ranking-name-row">
+            <span class="ranking-name">${escapeHtml(genre.name)}</span>
+            <span class="ranking-count">${genre.rated}/${genre.total}</span>
+          </div>
+          <div class="ranking-bar-track">
+            <div class="ranking-bar-fill" style="width: ${widthPct}%"></div>
+          </div>
+        </div>
+        <span class="ranking-score${genre.average === null ? " is-empty" : ""}">${genre.average === null ? "—" : genre.average.toFixed(1)}</span>
+      `;
+      genreListEl.appendChild(row);
+    });
+
+    // Render Notas por banda
+    const visibleBands = showUnratedBands
+      ? bandStats
+      : bandStats.filter((b) => b.average !== null);
+
+    bandListEl.innerHTML = "";
+    if (visibleBands.length === 0) {
+      bandListEl.innerHTML = `
+        <p class="ranking-empty-note">
+          Nenhuma banda avaliada ainda. Dê notas em <a href="ouvindo-agora.html">Ouvindo agora</a> ou marque <strong>Mostrar sem nota</strong> acima para ver todas as ${bandStats.length} bandas.
+        </p>
+      `;
+    } else {
+      visibleBands.forEach((band, idx) => {
+        const widthPct = band.average === null ? 0 : Math.min(100, Math.max(0, band.average * 10));
+        const row = document.createElement("a");
+        row.className = `ranking-row${band.average === null ? " is-unrated" : ""}`;
+        row.href = `albuns.html?q=${encodeURIComponent(band.name)}`;
+        row.innerHTML = `
+          <span class="ranking-pos">${band.average === null ? "·" : idx + 1}</span>
+          <div class="ranking-main">
+            <div class="ranking-name-row">
+              <span class="ranking-name">${escapeHtml(band.name)}</span>
+              <span class="ranking-count">${band.rated}/${band.total}</span>
+            </div>
+            <div class="ranking-bar-track">
+              <div class="ranking-bar-fill" style="width: ${widthPct}%"></div>
+            </div>
+          </div>
+          <span class="ranking-score${band.average === null ? " is-empty" : ""}">${band.average === null ? "—" : band.average.toFixed(1)}</span>
+        `;
+        bandListEl.appendChild(row);
+      });
+    }
+
+    // Render Top Rated Albums section (shown when >= 1 album has ratings)
+    if (topAlbumsSection && topAlbumsListEl && topAlbumsMetaEl) {
+      if (sortedRatedAlbums.length === 0) {
+        topAlbumsSection.hidden = true;
+      } else {
+        topAlbumsSection.hidden = false;
+        topAlbumsMetaEl.textContent = `${sortedRatedAlbums.length} ${
+          sortedRatedAlbums.length === 1 ? "álbum" : "álbuns"
+        } ordenados por nota`;
+        topAlbumsListEl.innerHTML = "";
+        sortedRatedAlbums.forEach((item, idx) => {
+          const row = document.createElement("a");
+          row.className = "top-album-row";
+          row.href = `ouvindo-agora.html?album=${encodeURIComponent(item.album.id)}`;
+          row.innerHTML = `
+            <span class="top-album-rank">${idx + 1}</span>
+            <img src="${escapeHtml(item.album.cover)}" alt="" class="top-album-cover" loading="lazy">
+            <div class="top-album-info">
+              <span class="top-album-title">${escapeHtml(item.album.title)}</span>
+              <span class="top-album-artist">${escapeHtml(item.album.artist)} · ${item.album.year}</span>
+            </div>
+            <span class="top-album-score">${item.average.toFixed(1)}</span>
+          `;
+          topAlbumsListEl.appendChild(row);
+        });
+      }
+    }
   }
 
   function updateFilterCounts() {
@@ -426,7 +781,7 @@
     const { average } = computeAlbumScore(album);
     const tile = document.createElement("a");
     tile.className = "album-tile";
-    tile.href = `index.html?album=${encodeURIComponent(album.id)}`;
+    tile.href = `ouvindo-agora.html?album=${encodeURIComponent(album.id)}`;
     tile.title = `${album.title} — ${album.artist} (${album.year})`;
     tile.setAttribute(
       "aria-label",
@@ -645,7 +1000,7 @@
 
     const link = document.createElement("a");
     link.className = "timeline-album-card";
-    link.href = `index.html?album=${encodeURIComponent(album.id)}`;
+    link.href = `ouvindo-agora.html?album=${encodeURIComponent(album.id)}`;
     link.title = `${album.artist} — ${album.title} (${album.year})`;
     link.innerHTML = `
       <img
@@ -816,13 +1171,29 @@
     }
 
     const page = document.body.dataset.page;
-    if (page === "home") {
-      renderHomePage();
+    if (page === "dashboard") {
+      const toggleUnrated = document.getElementById("toggle-unrated-bands");
+      if (toggleUnrated) {
+        showUnratedBands = toggleUnrated.checked;
+        toggleUnrated.addEventListener("change", () => {
+          showUnratedBands = toggleUnrated.checked;
+          renderDashboardPage();
+        });
+      }
+      renderDashboardPage();
+    } else if (page === "listening") {
+      renderListeningPage();
     } else if (page === "albums") {
       const params = new URLSearchParams(window.location.search);
       const urlStatus = params.get("status");
       if (urlStatus === "listened" || urlStatus === "want" || urlStatus === "all") {
         currentFilter = urlStatus;
+      }
+      const urlQuery = params.get("q");
+      const searchInput = document.getElementById("album-search");
+      if (urlQuery) {
+        currentQuery = urlQuery;
+        if (searchInput) searchInput.value = urlQuery;
       }
 
       const pills = document.querySelectorAll(".filter-pill");
@@ -844,7 +1215,6 @@
 
       renderAlbumsPage();
 
-      const searchInput = document.getElementById("album-search");
       if (searchInput) {
         searchInput.addEventListener("input", (event) => {
           currentQuery = event.target.value;
@@ -852,6 +1222,11 @@
         });
       }
     } else if (page === "timeline") {
+      const params = new URLSearchParams(window.location.search);
+      const urlGenre = params.get("genre");
+      if (urlGenre) {
+        currentGenre = urlGenre;
+      }
       const toggleEmpty = document.getElementById("toggle-empty-decades");
       if (toggleEmpty) {
         showEmptyDecades = toggleEmpty.checked;
