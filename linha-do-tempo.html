@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linha do Tempo — Discografias</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111111'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d62839'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="timeline">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-disc" aria-hidden="true"></span>
+        <span>Discografias</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="index.html" class="nav-link">Início</a>
+        <a href="albuns.html" class="nav-link">Álbuns</a>
+        <a href="linha-do-tempo.html" class="nav-link active" aria-current="page">Linha do Tempo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Linha do Tempo</h1>
+        <p id="timeline-summary" class="section-subtitle">1900 — 2026 · Carregando...</p>
+      </div>
+      <div class="timeline-head-controls">
+        <label class="toggle-empty-label">
+          <input type="checkbox" id="toggle-empty-decades" checked>
+          <span>Mostrar décadas vazias</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="timeline-filters-row">
+      <div id="genre-filter-bar" class="filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
+    </div>
+
+    <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
+
+    <div id="timeline-container" class="timeline" aria-live="polite">
+      <p class="loading-text">Carregando linha do tempo...</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Linha do tempo musical · 1900 — 2026</span>
+      <a href="albuns.html" class="footer-link">Ver grade de Álbuns &rarr;</a>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

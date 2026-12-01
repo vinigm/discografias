@@ -4,8 +4,9 @@ Site simples no GitHub Pages para registrar os álbuns escutados, avaliar cada f
 
 ## Páginas
 
-- **Início (`index.html`)**: exibe o álbum em destaque ("Ouvindo agora") — ou qualquer álbum clicado na página Álbuns — com a lista de faixas, campos para dar notas de 0 a 10, cálculo automático da nota final e status (`Escutado` / `Quero ouvir`).
+- **Início (`index.html`)**: exibe o álbum em destaque ("Ouvindo agora") — ou qualquer álbum clicado nas demais páginas — com a lista de faixas, campos para dar notas de 0 a 10, cálculo automático da nota final e status (`Escutado` / `Quero ouvir`).
 - **Álbuns (`albuns.html`)**: grade minimalista com apenas a capa de cada álbum e a nota final embaixo, dividida alfabeticamente pelo nome da banda e com filtro entre **Todos**, **Escutado** e **Quero ouvir**.
+- **Linha do Tempo (`linha-do-tempo.html`)**: linha cronológica de **1900 até 2026** organizada por décadas e anos, com régua de navegação rápida e filtro por gênero musical.
 
 ## Como adicionar novos álbuns
 

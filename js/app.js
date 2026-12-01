@@ -8,6 +8,11 @@
 
   let currentFilter = "all";
   let currentQuery = "";
+  let currentGenre = "all";
+  let showEmptyDecades = true;
+
+  const TIMELINE_START_YEAR = 1900;
+  const TIMELINE_END_YEAR = 2026;
 
   function loadStorageObject(key) {
     try {
@@ -558,6 +563,228 @@
     }
   }
 
+  function buildTimelineDecades() {
+    const decades = [];
+    for (let start = TIMELINE_START_YEAR; start <= TIMELINE_END_YEAR; start += 10) {
+      const end = Math.min(start + 9, TIMELINE_END_YEAR);
+      decades.push({
+        start,
+        end,
+        id: `decade-${start}`,
+        label: `${start}–${end}`,
+        shortLabel: start === 2020 ? "2020–26" : `${start}s`,
+      });
+    }
+    return decades;
+  }
+
+  function renderTimelineGenreFilters() {
+    const bar = document.getElementById("genre-filter-bar");
+    if (!bar) return;
+
+    const genreCounts = new Map();
+    for (const album of albumsCatalog) {
+      const genre = (album.genre || "Sem gênero").trim();
+      genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
+    }
+
+    const sortedGenres = Array.from(genreCounts.keys()).sort((a, b) =>
+      a.localeCompare(b, "pt-BR", { sensitivity: "base" })
+    );
+
+    const items = [
+      { value: "all", label: "Todos os gêneros", count: albumsCatalog.length },
+      ...sortedGenres.map((genre) => ({
+        value: genre,
+        label: genre,
+        count: genreCounts.get(genre),
+      })),
+    ];
+
+    bar.innerHTML = "";
+    items.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `filter-pill${currentGenre === item.value ? " active" : ""}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(currentGenre === item.value));
+      btn.innerHTML = `${escapeHtml(item.label)} <span class="filter-count">${item.count}</span>`;
+      btn.addEventListener("click", () => {
+        currentGenre = item.value;
+        renderTimelineGenreFilters();
+        renderTimelinePage();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderTimelineAlbumCard(album) {
+    const { average } = computeAlbumScore(album);
+    const status = getAlbumStatus(album);
+    const statusText = status === "listened" ? "Escutado" : "Quero ouvir";
+    const scoreNum = average === null ? "—" : average.toFixed(1);
+    const emptyClass = average === null ? " is-empty" : "";
+
+    const link = document.createElement("a");
+    link.className = "timeline-album-card";
+    link.href = `index.html?album=${encodeURIComponent(album.id)}`;
+    link.innerHTML = `
+      <img
+        src="${escapeHtml(album.cover)}"
+        alt="Capa de ${escapeHtml(album.title)} — ${escapeHtml(album.artist)}"
+        class="timeline-cover"
+        loading="lazy"
+      >
+      <div class="timeline-album-info">
+        <span class="timeline-album-title" title="${escapeHtml(album.title)}">${escapeHtml(album.title)}</span>
+        <span class="timeline-album-artist">${escapeHtml(album.artist)}</span>
+        <div class="timeline-album-tags">
+          ${album.genre ? `<span class="timeline-tag">${escapeHtml(album.genre)}</span>` : ""}
+          <span class="timeline-tag${status === "listened" ? " is-listened" : ""}">${statusText}</span>
+        </div>
+      </div>
+      <div class="timeline-album-score">
+        <span class="timeline-score-num${emptyClass}">${scoreNum}</span>
+        <span class="timeline-score-scale">/ 10</span>
+      </div>
+    `;
+    return link;
+  }
+
+  function renderTimelinePage() {
+    const container = document.getElementById("timeline-container");
+    const ruler = document.getElementById("decade-ruler");
+    const summaryEl = document.getElementById("timeline-summary");
+    if (!container || !ruler || !summaryEl) return;
+
+    const filtered = albumsCatalog.filter((album) => {
+      const year = Number(album.year);
+      if (!Number.isFinite(year) || year < TIMELINE_START_YEAR || year > TIMELINE_END_YEAR) {
+        return false;
+      }
+      if (currentGenre === "all") return true;
+      return (album.genre || "Sem gênero").trim() === currentGenre;
+    });
+
+    const genreSuffix = currentGenre === "all" ? "" : ` · ${currentGenre}`;
+    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${genreSuffix} · ${filtered.length} ${
+      filtered.length === 1 ? "álbum" : "álbuns"
+    }`;
+
+    const decades = buildTimelineDecades();
+    const decadeBuckets = new Map();
+    decades.forEach((d) => decadeBuckets.set(d.start, []));
+
+    for (const album of filtered) {
+      const bucketStart = Math.floor(Number(album.year) / 10) * 10;
+      if (decadeBuckets.has(bucketStart)) {
+        decadeBuckets.get(bucketStart).push(album);
+      }
+    }
+
+    // Render top decade jump ruler (1900 -> 2026)
+    ruler.innerHTML = "";
+    decades.forEach((decade) => {
+      const count = decadeBuckets.get(decade.start).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `decade-jump${count > 0 ? " has-albums" : ""}`;
+      btn.title = `${decade.label} (${count} ${count === 1 ? "álbum" : "álbuns"})`;
+      btn.innerHTML = `${count > 0 ? '<span class="decade-jump-dot" aria-hidden="true"></span>' : ""}${escapeHtml(decade.shortLabel)}`;
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(decade.id);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (!showEmptyDecades) {
+          const toggle = document.getElementById("toggle-empty-decades");
+          if (toggle) {
+            toggle.checked = true;
+            showEmptyDecades = true;
+            renderTimelinePage();
+            const newlyShown = document.getElementById(decade.id);
+            if (newlyShown) newlyShown.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
+      ruler.appendChild(btn);
+    });
+
+    // Render vertical timeline from 1900 to 2026
+    container.innerHTML = "";
+    let renderedCount = 0;
+
+    decades.forEach((decade) => {
+      const albums = decadeBuckets.get(decade.start);
+      const hasAlbums = albums.length > 0;
+
+      if (!hasAlbums && !showEmptyDecades) return;
+      renderedCount += 1;
+
+      const section = document.createElement("section");
+      section.className = `timeline-decade ${hasAlbums ? "has-albums" : "is-empty"}`;
+      section.id = decade.id;
+
+      const metaText = hasAlbums
+        ? `${albums.length} ${albums.length === 1 ? "álbum" : "álbuns"}`
+        : "—";
+
+      section.innerHTML = `
+        <span class="decade-node" aria-hidden="true"></span>
+        <div class="decade-header">
+          <h2 class="decade-title">${escapeHtml(decade.label)}</h2>
+          <span class="decade-meta">${metaText}</span>
+        </div>
+      `;
+
+      if (hasAlbums) {
+        const yearMap = new Map();
+        albums
+          .slice()
+          .sort(
+            (a, b) =>
+              Number(a.year) - Number(b.year) ||
+              a.artist.localeCompare(b.artist, "pt-BR", { sensitivity: "base" }) ||
+              a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" })
+          )
+          .forEach((album) => {
+            const y = Number(album.year);
+            if (!yearMap.has(y)) yearMap.set(y, []);
+            yearMap.get(y).push(album);
+          });
+
+        const yearsWrap = document.createElement("div");
+        yearsWrap.className = "decade-years";
+
+        for (const [year, yearAlbums] of yearMap.entries()) {
+          const yearRow = document.createElement("div");
+          yearRow.className = "timeline-year-row";
+
+          const yearLabel = document.createElement("div");
+          yearLabel.className = "timeline-year-label";
+          yearLabel.textContent = String(year);
+          yearRow.appendChild(yearLabel);
+
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "timeline-year-items";
+          yearAlbums.forEach((album) => {
+            itemsWrap.appendChild(renderTimelineAlbumCard(album));
+          });
+          yearRow.appendChild(itemsWrap);
+
+          yearsWrap.appendChild(yearRow);
+        }
+
+        section.appendChild(yearsWrap);
+      }
+
+      container.appendChild(section);
+    });
+
+    if (renderedCount === 0) {
+      container.innerHTML = '<p class="empty-state">Nenhum álbum encontrado para este gênero.</p>';
+    }
+  }
+
   async function init() {
     try {
       const response = await fetch("data/albums.json", { cache: "no-store" });
@@ -565,7 +792,9 @@
       albumsCatalog = await response.json();
     } catch (error) {
       const target =
-        document.getElementById("featured-album") || document.getElementById("albums-list");
+        document.getElementById("featured-album") ||
+        document.getElementById("albums-list") ||
+        document.getElementById("timeline-container");
       if (target) {
         target.innerHTML =
           '<p class="empty-state">Não foi possível carregar os álbuns (data/albums.json).</p>';
@@ -610,6 +839,17 @@
           renderAlbumsPage();
         });
       }
+    } else if (page === "timeline") {
+      const toggleEmpty = document.getElementById("toggle-empty-decades");
+      if (toggleEmpty) {
+        showEmptyDecades = toggleEmpty.checked;
+        toggleEmpty.addEventListener("change", () => {
+          showEmptyDecades = toggleEmpty.checked;
+          renderTimelinePage();
+        });
+      }
+      renderTimelineGenreFilters();
+      renderTimelinePage();
     }
   }
 
