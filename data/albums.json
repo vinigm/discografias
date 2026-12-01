@@ -9,17 +9,1255 @@
     "featured": true,
     "listenedAt": "2026-12-01",
     "tracks": [
-      { "number": 1, "title": "6:00", "duration": "5:31", "rating": null },
-      { "number": 2, "title": "Caught In a Web", "duration": "5:28", "rating": null },
-      { "number": 3, "title": "Innocence Faded", "duration": "5:42", "rating": null },
-      { "number": 4, "title": "Erotomania", "duration": "6:44", "rating": null },
-      { "number": 5, "title": "Voices", "duration": "9:54", "rating": null },
-      { "number": 6, "title": "The Silent Man", "duration": "3:48", "rating": null },
-      { "number": 7, "title": "The Mirror", "duration": "6:45", "rating": null },
-      { "number": 8, "title": "Lie", "duration": "6:34", "rating": null },
-      { "number": 9, "title": "Lifting Shadows Off a Dream", "duration": "6:05", "rating": null },
-      { "number": 10, "title": "Scarred", "duration": "10:59", "rating": null },
-      { "number": 11, "title": "Space-Dye Vest", "duration": "7:29", "rating": null }
+      {
+        "number": 1,
+        "title": "6:00",
+        "duration": "5:31",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Caught In a Web",
+        "duration": "5:28",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Innocence Faded",
+        "duration": "5:42",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Erotomania",
+        "duration": "6:44",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Voices",
+        "duration": "9:54",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "The Silent Man",
+        "duration": "3:48",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "The Mirror",
+        "duration": "6:45",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Lie",
+        "duration": "6:34",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Lifting Shadows Off a Dream",
+        "duration": "6:05",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Scarred",
+        "duration": "10:59",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Space-Dye Vest",
+        "duration": "7:29",
+        "rating": null
+      }
+    ],
+    "status": "listened"
+  },
+  {
+    "id": "pink-floyd-the-piper-at-the-gates-of-dawn-1967",
+    "title": "The Piper at the Gates of Dawn",
+    "artist": "Pink Floyd",
+    "year": 1967,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-piper-at-the-gates-of-dawn.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Astronomy Domine",
+        "duration": "4:12",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Lucifer Sam",
+        "duration": "3:07",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Matilda Mother",
+        "duration": "3:08",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Flaming",
+        "duration": "2:46",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Pow R. Toc H.",
+        "duration": "4:26",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Take Up Thy Stethoscope and Walk",
+        "duration": "3:06",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Interstellar Overdrive",
+        "duration": "9:41",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "The Gnome",
+        "duration": "2:14",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Chapter 24",
+        "duration": "3:42",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "The Scarecrow",
+        "duration": "2:11",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Bike",
+        "duration": "3:22",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-a-saucerful-of-secrets-1968",
+    "title": "A Saucerful of Secrets",
+    "artist": "Pink Floyd",
+    "year": 1968,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-a-saucerful-of-secrets.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Let There Be More Light",
+        "duration": "5:37",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Remember a Day",
+        "duration": "4:33",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Set the Controls for the Heart of the Sun",
+        "duration": "5:28",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Corporal Clegg",
+        "duration": "4:12",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "A Saucerful of Secrets",
+        "duration": "11:57",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "See-Saw",
+        "duration": "4:37",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Jugband Blues",
+        "duration": "2:59",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-more-1969",
+    "title": "More",
+    "artist": "Pink Floyd",
+    "year": 1969,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-more.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Cirrus Minor",
+        "duration": "5:17",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "The Nile Song",
+        "duration": "3:27",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Crying Song",
+        "duration": "3:34",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Up the Khyber",
+        "duration": "2:13",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Green Is the Colour",
+        "duration": "2:59",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Cymbaline",
+        "duration": "4:50",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Party Sequence",
+        "duration": "1:09",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Main Theme",
+        "duration": "5:27",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Ibiza Bar",
+        "duration": "3:19",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "More Blues",
+        "duration": "2:12",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Quicksilver",
+        "duration": "7:14",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "A Spanish Piece",
+        "duration": "1:05",
+        "rating": null
+      },
+      {
+        "number": 13,
+        "title": "Dramatic Theme",
+        "duration": "2:17",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-ummagumma-1969",
+    "title": "Ummagumma",
+    "artist": "Pink Floyd",
+    "year": 1969,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-ummagumma.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Astronomy Domine (Live)",
+        "duration": "8:30",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Careful with That Axe, Eugene (Live)",
+        "duration": "8:51",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Set the Controls for the Heart of the Sun (Live)",
+        "duration": "9:27",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "A Saucerful of Secrets (Live)",
+        "duration": "12:50",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Sysyphus, Pt. 1",
+        "duration": "1:08",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Sysyphus, Pt. 2",
+        "duration": "3:31",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Sysyphus, Pt. 3",
+        "duration": "1:49",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Sysyphus, Pt. 4",
+        "duration": "7:00",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Grantchester Meadows",
+        "duration": "7:27",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Several Species of Small Furry Animals Gathered Together In a Cave and Grooving with a Pict",
+        "duration": "4:58",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "The Narrow Way, Pt. 1",
+        "duration": "3:29",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "The Narrow Way, Pt. 2",
+        "duration": "2:54",
+        "rating": null
+      },
+      {
+        "number": 13,
+        "title": "The Narrow Way, Pt. 3",
+        "duration": "5:57",
+        "rating": null
+      },
+      {
+        "number": 14,
+        "title": "The Grand Vizier's Garden Party, Pt. 1: Entrance",
+        "duration": "0:59",
+        "rating": null
+      },
+      {
+        "number": 15,
+        "title": "The Grand Vizier's Garden Party, Pt. 2: Entertainment",
+        "duration": "7:06",
+        "rating": null
+      },
+      {
+        "number": 16,
+        "title": "The Grand Vizier's Garden Party, Pt. 3: Exit",
+        "duration": "0:41",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-atom-heart-mother-1970",
+    "title": "Atom Heart Mother",
+    "artist": "Pink Floyd",
+    "year": 1970,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-atom-heart-mother.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Atom Heart Mother",
+        "duration": "23:42",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "If",
+        "duration": "4:31",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Summer '68",
+        "duration": "5:28",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Fat Old Sun",
+        "duration": "5:24",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Alan's Psychedelic Breakfast",
+        "duration": "13:00",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-meddle-1971",
+    "title": "Meddle",
+    "artist": "Pink Floyd",
+    "year": 1971,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-meddle.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "One of These Days",
+        "duration": "5:55",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "A Pillow of Winds",
+        "duration": "5:13",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Fearless",
+        "duration": "6:08",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "San Tropez",
+        "duration": "3:43",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Seamus",
+        "duration": "2:14",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Echoes",
+        "duration": "23:33",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-obscured-by-clouds-1972",
+    "title": "Obscured by Clouds",
+    "artist": "Pink Floyd",
+    "year": 1972,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-obscured-by-clouds.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Obscured By Clouds",
+        "duration": "3:05",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "When You're In",
+        "duration": "2:31",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Burning Bridges",
+        "duration": "3:30",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "The Gold It's In the...",
+        "duration": "3:08",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Wot's... Uh the Deal?",
+        "duration": "5:09",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Mudmen",
+        "duration": "4:18",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Childhood's End",
+        "duration": "4:34",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Free Four",
+        "duration": "4:17",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Stay",
+        "duration": "4:08",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Absolutely Curtains",
+        "duration": "5:52",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-the-dark-side-of-the-moon-1973",
+    "title": "The Dark Side of the Moon",
+    "artist": "Pink Floyd",
+    "year": 1973,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-dark-side-of-the-moon.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Speak to Me",
+        "duration": "1:04",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Breathe (In the Air)",
+        "duration": "2:50",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "On the Run",
+        "duration": "3:36",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Time",
+        "duration": "7:03",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "The Great Gig In the Sky",
+        "duration": "4:44",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Money",
+        "duration": "6:20",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Us and Them",
+        "duration": "7:53",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Any Colour You Like",
+        "duration": "3:26",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Brain Damage",
+        "duration": "3:50",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Eclipse",
+        "duration": "2:07",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-wish-you-were-here-1975",
+    "title": "Wish You Were Here",
+    "artist": "Pink Floyd",
+    "year": 1975,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-wish-you-were-here.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Shine On You Crazy Diamond, Pts. 1-5",
+        "duration": "13:35",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Welcome to the Machine",
+        "duration": "7:31",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Have a Cigar",
+        "duration": "5:07",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Wish You Were Here",
+        "duration": "5:38",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Shine On You Crazy Diamond, Pts. 6-9",
+        "duration": "12:25",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-animals-1977",
+    "title": "Animals",
+    "artist": "Pink Floyd",
+    "year": 1977,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-animals.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Pigs On the Wing, Pt. 1",
+        "duration": "1:25",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Dogs",
+        "duration": "17:05",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Pigs (Three Different Ones)",
+        "duration": "11:26",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Sheep",
+        "duration": "10:19",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Pigs On the Wing, Pt. 2",
+        "duration": "1:27",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-the-wall-1979",
+    "title": "The Wall",
+    "artist": "Pink Floyd",
+    "year": 1979,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-wall.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "In the Flesh?",
+        "duration": "3:19",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "The Thin Ice",
+        "duration": "2:27",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Another Brick In the Wall, Pt. 1",
+        "duration": "3:11",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "The Happiest Days of Our Lives",
+        "duration": "1:51",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Another Brick In the Wall, Pt. 2",
+        "duration": "3:59",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Mother",
+        "duration": "5:35",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Goodbye Blue Sky",
+        "duration": "2:47",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Empty Spaces",
+        "duration": "2:08",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Young Lust",
+        "duration": "3:30",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "One of My Turns",
+        "duration": "3:37",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Don't Leave Me Now",
+        "duration": "4:16",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "Another Brick In the Wall, Pt. 3",
+        "duration": "1:15",
+        "rating": null
+      },
+      {
+        "number": 13,
+        "title": "Goodbye Cruel World",
+        "duration": "1:14",
+        "rating": null
+      },
+      {
+        "number": 14,
+        "title": "Hey You",
+        "duration": "4:40",
+        "rating": null
+      },
+      {
+        "number": 15,
+        "title": "Is There Anybody Out There?",
+        "duration": "2:42",
+        "rating": null
+      },
+      {
+        "number": 16,
+        "title": "Nobody Home",
+        "duration": "3:23",
+        "rating": null
+      },
+      {
+        "number": 17,
+        "title": "Vera",
+        "duration": "1:33",
+        "rating": null
+      },
+      {
+        "number": 18,
+        "title": "Bring the Boys Back Home",
+        "duration": "1:28",
+        "rating": null
+      },
+      {
+        "number": 19,
+        "title": "Comfortably Numb",
+        "duration": "6:22",
+        "rating": null
+      },
+      {
+        "number": 20,
+        "title": "The Show Must Go On",
+        "duration": "1:36",
+        "rating": null
+      },
+      {
+        "number": 21,
+        "title": "In the Flesh",
+        "duration": "4:16",
+        "rating": null
+      },
+      {
+        "number": 22,
+        "title": "Run Like Hell",
+        "duration": "4:23",
+        "rating": null
+      },
+      {
+        "number": 23,
+        "title": "Waiting for the Worms",
+        "duration": "3:57",
+        "rating": null
+      },
+      {
+        "number": 24,
+        "title": "Stop",
+        "duration": "0:31",
+        "rating": null
+      },
+      {
+        "number": 25,
+        "title": "The Trial",
+        "duration": "5:19",
+        "rating": null
+      },
+      {
+        "number": 26,
+        "title": "Outside the Wall",
+        "duration": "1:44",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-the-final-cut-1983",
+    "title": "The Final Cut",
+    "artist": "Pink Floyd",
+    "year": 1983,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-final-cut.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "The Post War Dream",
+        "duration": "3:00",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Your Possible Pasts",
+        "duration": "4:23",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "One of the Few",
+        "duration": "1:15",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "When the Tigers Broke Free",
+        "duration": "3:18",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "The Hero's Return",
+        "duration": "2:43",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "The Gunner's Dream",
+        "duration": "5:18",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Paranoid Eyes",
+        "duration": "3:42",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Get Your Filthy Hands Off My Desert",
+        "duration": "1:17",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "The Fletcher Memorial Home",
+        "duration": "4:09",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Southampton Dock",
+        "duration": "2:09",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "The Final Cut",
+        "duration": "4:47",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "Not Now John",
+        "duration": "5:00",
+        "rating": null
+      },
+      {
+        "number": 13,
+        "title": "Two Suns In the Sunset",
+        "duration": "5:18",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-a-momentary-lapse-of-reason-1987",
+    "title": "A Momentary Lapse of Reason",
+    "artist": "Pink Floyd",
+    "year": 1987,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-a-momentary-lapse-of-reason.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Signs of Life",
+        "duration": "4:22",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Learning to Fly",
+        "duration": "4:52",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "The Dogs of War",
+        "duration": "6:04",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "One Slip",
+        "duration": "5:09",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "On the Turning Away",
+        "duration": "5:42",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Yet Another Movie",
+        "duration": "6:13",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Round and Around",
+        "duration": "1:13",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "A New Machine, Pt. 1",
+        "duration": "1:46",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Terminal Frost",
+        "duration": "6:15",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "A New Machine, Pt. 2",
+        "duration": "0:39",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Sorrow",
+        "duration": "8:45",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-the-division-bell-1994",
+    "title": "The Division Bell",
+    "artist": "Pink Floyd",
+    "year": 1994,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-division-bell.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Cluster One",
+        "duration": "5:55",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "What Do You Want from Me",
+        "duration": "4:21",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Poles Apart",
+        "duration": "7:04",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Marooned",
+        "duration": "5:29",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "A Great Day for Freedom",
+        "duration": "4:18",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Wearing the Inside Out",
+        "duration": "6:49",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Take It Back",
+        "duration": "6:12",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Coming Back to Life",
+        "duration": "6:19",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Keep Talking",
+        "duration": "6:11",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Lost for Words",
+        "duration": "5:15",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "High Hopes",
+        "duration": "8:31",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "pink-floyd-the-endless-river-2014",
+    "title": "The Endless River",
+    "artist": "Pink Floyd",
+    "year": 2014,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/pink-floyd-the-endless-river.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Side 1, pt. 1: Things Left Unsaid",
+        "duration": "4:26",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Side 1, pt. 2: It's What We Do",
+        "duration": "6:17",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Side 1, pt. 3: Ebb and Flow",
+        "duration": "1:55",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Side 2, pt. 1: Sum",
+        "duration": "4:50",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Side 2, pt. 2: Skins",
+        "duration": "2:36",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Side 2, pt. 3: Unsung",
+        "duration": "1:08",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Side 2, pt. 4: Anisina",
+        "duration": "3:15",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Side 3, pt. 1: The Lost Art of Conversation",
+        "duration": "1:44",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Side 3, pt. 2: On Noodle Street",
+        "duration": "1:42",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Side 3, pt. 3: Night Light",
+        "duration": "1:42",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Side 3, pt. 4: Allons-y (1)",
+        "duration": "1:57",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "Side 3, pt. 5: Autumn '68",
+        "duration": "1:35",
+        "rating": null
+      },
+      {
+        "number": 13,
+        "title": "Side 3, pt. 6: Allons-y (2)",
+        "duration": "1:32",
+        "rating": null
+      },
+      {
+        "number": 14,
+        "title": "Side 3, pt. 7: Talkin' Hawkin'",
+        "duration": "3:30",
+        "rating": null
+      },
+      {
+        "number": 15,
+        "title": "Side 4, pt. 1: Calling",
+        "duration": "3:39",
+        "rating": null
+      },
+      {
+        "number": 16,
+        "title": "Side 4, pt. 2: Eyes to Pearls",
+        "duration": "1:52",
+        "rating": null
+      },
+      {
+        "number": 17,
+        "title": "Side 4, pt. 3: Surfacing",
+        "duration": "2:47",
+        "rating": null
+      },
+      {
+        "number": 18,
+        "title": "Side 4, pt. 4: Louder Than Words",
+        "duration": "6:23",
+        "rating": null
+      }
     ]
   }
 ]

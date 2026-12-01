@@ -1,12 +1,17 @@
 (() => {
-  const STORAGE_KEY = "discografias:ratings:v1";
+  const RATINGS_STORAGE_KEY = "discografias:ratings:v1";
+  const STATUS_STORAGE_KEY = "discografias:status:v1";
 
   let albumsCatalog = [];
-  let savedRatings = loadStoredRatings();
+  let savedRatings = loadStorageObject(RATINGS_STORAGE_KEY);
+  let savedStatuses = loadStorageObject(STATUS_STORAGE_KEY);
 
-  function loadStoredRatings() {
+  let currentFilter = "all";
+  let currentQuery = "";
+
+  function loadStorageObject(key) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       return parsed && typeof parsed === "object" ? parsed : {};
@@ -15,12 +20,24 @@
     }
   }
 
-  function saveStoredRatings() {
+  function saveStorageObject(key, obj) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRatings));
+      localStorage.setItem(key, JSON.stringify(obj));
     } catch {
       // Ignore storage quota / privacy mode errors
     }
+  }
+
+  function getAlbumStatus(album) {
+    if (Object.prototype.hasOwnProperty.call(savedStatuses, album.id)) {
+      return savedStatuses[album.id];
+    }
+    return album.status === "want" ? "want" : "listened";
+  }
+
+  function setAlbumStatus(albumId, status) {
+    savedStatuses[albumId] = status;
+    saveStorageObject(STATUS_STORAGE_KEY, savedStatuses);
   }
 
   function getTrackRating(album, track) {
@@ -36,12 +53,12 @@
       savedRatings[albumId] = {};
     }
     savedRatings[albumId][trackNumber] = value;
-    saveStoredRatings();
+    saveStorageObject(RATINGS_STORAGE_KEY, savedRatings);
   }
 
   function clearAlbumRatings(albumId) {
     delete savedRatings[albumId];
-    saveStoredRatings();
+    saveStorageObject(RATINGS_STORAGE_KEY, savedRatings);
   }
 
   function parseRatingInput(raw) {
@@ -89,9 +106,19 @@
     return Math.round(totalSeconds / 60);
   }
 
+  function getArtistLetter(artist) {
+    const clean = String(artist || "")
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const first = clean.charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(first) ? first : "#";
+  }
+
   function buildExportCatalog() {
     return albumsCatalog.map((album) => ({
       ...album,
+      status: getAlbumStatus(album),
       tracks: album.tracks.map((track) => ({
         ...track,
         rating: getTrackRating(album, track),
@@ -137,6 +164,8 @@
       totalMinutes > 0 ? `${totalMinutes} min` : null,
     ].filter(Boolean);
 
+    const status = getAlbumStatus(album);
+
     const tracksMarkup = album.tracks
       .map((track) => {
         const rating = getTrackRating(album, track);
@@ -181,6 +210,11 @@
           <p class="album-details">${escapeHtml(metaParts.join(" · "))}</p>
         </div>
 
+        <div class="status-toggle" role="group" aria-label="Status do álbum">
+          <button type="button" class="status-btn${status === "listened" ? " active" : ""}" data-status-value="listened">Escutado</button>
+          <button type="button" class="status-btn${status === "want" ? " active" : ""}" data-status-value="want">Quero ouvir</button>
+        </div>
+
         <div class="score-box" aria-live="polite">
           <div class="score-label-group">
             <span class="score-label">Nota final</span>
@@ -220,13 +254,24 @@
     const saveHintEl = card.querySelector("[data-save-hint]");
     let saveTimer = null;
 
-    function flashSaved() {
-      saveHintEl.textContent = "Nota salva automaticamente";
+    function flashSaved(msg = "Nota salva automaticamente") {
+      saveHintEl.textContent = msg;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
         saveHintEl.textContent = "Notas salvas neste navegador";
       }, 1800);
     }
+
+    card.querySelectorAll(".status-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextStatus = btn.dataset.statusValue;
+        setAlbumStatus(album.id, nextStatus);
+        card.querySelectorAll(".status-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.statusValue === nextStatus);
+        });
+        flashSaved(nextStatus === "listened" ? 'Marcado como "Escutado"' : 'Marcado como "Quero ouvir"');
+      });
+    });
 
     card.querySelectorAll(".rating-input").forEach((input) => {
       const trackNumber = Number(input.dataset.trackNumber);
@@ -324,47 +369,193 @@
     const container = document.getElementById("featured-album");
     if (!container) return;
 
-    const featured = albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
-    if (!featured) {
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get("album");
+
+    let targetAlbum = null;
+    if (requestedId) {
+      targetAlbum = albumsCatalog.find((a) => a.id === requestedId) || null;
+    }
+    if (!targetAlbum) {
+      targetAlbum = albumsCatalog.find((a) => a.featured) || albumsCatalog[0];
+    }
+
+    if (!targetAlbum) {
       container.innerHTML = '<p class="empty-state">Nenhum álbum cadastrado ainda.</p>';
       return;
     }
 
+    // Update intro header if user navigated to a specific album from Álbuns
+    const introSection = document.querySelector(".section-intro");
+    if (introSection && requestedId && !targetAlbum.featured) {
+      const statusLabel = getAlbumStatus(targetAlbum) === "want" ? "Quero ouvir" : "Escutado";
+      introSection.innerHTML = `
+        <div class="intro-top-row">
+          <span class="eyebrow">${escapeHtml(statusLabel)}</span>
+          <a href="albuns.html" class="back-link">&larr; Voltar para Álbuns</a>
+        </div>
+        <p class="section-subtitle">Dê uma nota de 0 a 10 para cada faixa — a nota final do álbum é calculada automaticamente.</p>
+      `;
+      document.title = `${targetAlbum.title} — ${targetAlbum.artist} · Discografias`;
+    }
+
     container.innerHTML = "";
-    container.appendChild(renderAlbumCard(featured));
+    container.appendChild(renderAlbumCard(targetAlbum));
   }
 
-  function renderAlbumsPage(query = "") {
+  function updateFilterCounts() {
+    const total = albumsCatalog.length;
+    const listened = albumsCatalog.filter((a) => getAlbumStatus(a) === "listened").length;
+    const want = albumsCatalog.filter((a) => getAlbumStatus(a) === "want").length;
+
+    const allEl = document.querySelector('[data-count="all"]');
+    const listenedEl = document.querySelector('[data-count="listened"]');
+    const wantEl = document.querySelector('[data-count="want"]');
+
+    if (allEl) allEl.textContent = String(total);
+    if (listenedEl) listenedEl.textContent = String(listened);
+    if (wantEl) wantEl.textContent = String(want);
+  }
+
+  function renderAlbumTile(album) {
+    const { average } = computeAlbumScore(album);
+    const tile = document.createElement("a");
+    tile.className = "album-tile";
+    tile.href = `index.html?album=${encodeURIComponent(album.id)}`;
+    tile.title = `${album.title} — ${album.artist} (${album.year})`;
+    tile.setAttribute(
+      "aria-label",
+      `${album.title} de ${album.artist} (${album.year}) — Nota final: ${average === null ? "sem nota" : `${average.toFixed(1)} de 10`}`
+    );
+
+    const scoreNum = average === null ? "—" : average.toFixed(1);
+    const emptyClass = average === null ? " is-empty" : "";
+
+    tile.innerHTML = `
+      <div class="tile-cover-wrap">
+        <img
+          src="${escapeHtml(album.cover)}"
+          alt="${escapeHtml(album.title)} — ${escapeHtml(album.artist)}"
+          class="tile-cover"
+          loading="lazy"
+        >
+      </div>
+      <div class="tile-score">
+        <span class="tile-score-number${emptyClass}">${scoreNum}</span>
+        <span class="tile-score-scale">/ 10</span>
+      </div>
+    `;
+
+    return tile;
+  }
+
+  function renderAlbumsPage() {
     const listEl = document.getElementById("albums-list");
     const countEl = document.getElementById("albums-count");
     if (!listEl || !countEl) return;
 
-    const normalized = query.trim().toLowerCase();
-    const filtered = normalized
-      ? albumsCatalog.filter(
-          (a) =>
-            a.title.toLowerCase().includes(normalized) ||
-            a.artist.toLowerCase().includes(normalized) ||
-            String(a.year).includes(normalized)
-        )
-      : albumsCatalog;
+    updateFilterCounts();
 
-    const total = albumsCatalog.length;
-    if (normalized) {
-      countEl.textContent = `${filtered.length} de ${total} ${total === 1 ? "álbum" : "álbuns"}`;
-    } else {
-      countEl.textContent = `${total} ${total === 1 ? "álbum registrado" : "álbuns registrados"}`;
-    }
+    const normalized = currentQuery.trim().toLowerCase();
+
+    const filtered = albumsCatalog.filter((album) => {
+      const status = getAlbumStatus(album);
+      if (currentFilter !== "all" && status !== currentFilter) return false;
+      if (!normalized) return true;
+      return (
+        album.title.toLowerCase().includes(normalized) ||
+        album.artist.toLowerCase().includes(normalized) ||
+        String(album.year).includes(normalized)
+      );
+    });
+
+    const filterLabel =
+      currentFilter === "listened"
+        ? "escutados"
+        : currentFilter === "want"
+        ? "para ouvir"
+        : "registrados";
+
+    const singularFilterLabel =
+      currentFilter === "listened"
+        ? "escutado"
+        : currentFilter === "want"
+        ? "para ouvir"
+        : "registrado";
+
+    countEl.textContent = `${filtered.length} ${
+      filtered.length === 1 ? `álbum ${singularFilterLabel}` : `álbuns ${filterLabel}`
+    }`;
 
     listEl.innerHTML = "";
     if (filtered.length === 0) {
-      listEl.innerHTML = '<p class="empty-state">Nenhum álbum encontrado para essa busca.</p>';
+      listEl.innerHTML = '<p class="empty-state">Nenhum álbum encontrado neste filtro.</p>';
       return;
     }
 
-    filtered.forEach((album) => {
-      listEl.appendChild(renderAlbumCard(album));
+    // Group alphabetically by BAND NAME (first letter -> artist name -> chronological by year)
+    const letterMap = new Map();
+    for (const album of filtered) {
+      const letter = getArtistLetter(album.artist);
+      if (!letterMap.has(letter)) {
+        letterMap.set(letter, new Map());
+      }
+      const artistMap = letterMap.get(letter);
+      if (!artistMap.has(album.artist)) {
+        artistMap.set(album.artist, []);
+      }
+      artistMap.get(album.artist).push(album);
+    }
+
+    const sortedLetters = Array.from(letterMap.keys()).sort((a, b) => {
+      if (a === "#") return 1;
+      if (b === "#") return -1;
+      return a.localeCompare(b, "pt-BR");
     });
+
+    for (const letter of sortedLetters) {
+      const letterSection = document.createElement("section");
+      letterSection.className = "letter-group";
+      letterSection.setAttribute("aria-label", `Bandas com a letra ${letter}`);
+
+      letterSection.innerHTML = `
+        <div class="letter-header">
+          <h2 class="letter-heading">${escapeHtml(letter)}</h2>
+          <span class="letter-divider" aria-hidden="true"></span>
+        </div>
+      `;
+
+      const artistMap = letterMap.get(letter);
+      const sortedArtists = Array.from(artistMap.keys()).sort((a, b) =>
+        a.localeCompare(b, "pt-BR", { sensitivity: "base" })
+      );
+
+      for (const artist of sortedArtists) {
+        const albums = artistMap
+          .get(artist)
+          .slice()
+          .sort((a, b) => (a.year || 0) - (b.year || 0) || a.title.localeCompare(b.title, "pt-BR"));
+
+        const artistBlock = document.createElement("div");
+        artistBlock.className = "artist-group";
+
+        const artistTitle = document.createElement("h3");
+        artistTitle.className = "artist-heading";
+        artistTitle.textContent = artist;
+        artistBlock.appendChild(artistTitle);
+
+        const grid = document.createElement("div");
+        grid.className = "album-grid";
+        albums.forEach((album) => {
+          grid.appendChild(renderAlbumTile(album));
+        });
+        artistBlock.appendChild(grid);
+
+        letterSection.appendChild(artistBlock);
+      }
+
+      listEl.appendChild(letterSection);
+    }
   }
 
   async function init() {
@@ -387,11 +578,36 @@
     if (page === "home") {
       renderHomePage();
     } else if (page === "albums") {
+      const params = new URLSearchParams(window.location.search);
+      const urlStatus = params.get("status");
+      if (urlStatus === "listened" || urlStatus === "want" || urlStatus === "all") {
+        currentFilter = urlStatus;
+      }
+
+      const pills = document.querySelectorAll(".filter-pill");
+      pills.forEach((pill) => {
+        const isActive = pill.dataset.filter === currentFilter;
+        pill.classList.toggle("active", isActive);
+        pill.setAttribute("aria-selected", String(isActive));
+
+        pill.addEventListener("click", () => {
+          currentFilter = pill.dataset.filter;
+          pills.forEach((p) => {
+            const active = p.dataset.filter === currentFilter;
+            p.classList.toggle("active", active);
+            p.setAttribute("aria-selected", String(active));
+          });
+          renderAlbumsPage();
+        });
+      });
+
       renderAlbumsPage();
+
       const searchInput = document.getElementById("album-search");
       if (searchInput) {
         searchInput.addEventListener("input", (event) => {
-          renderAlbumsPage(event.target.value);
+          currentQuery = event.target.value;
+          renderAlbumsPage();
         });
       }
     }

@@ -35,13 +35,25 @@
           type="search"
           id="album-search"
           class="search-input"
-          placeholder="Filtrar por artista ou álbum..."
-          aria-label="Filtrar por artista ou álbum"
+          placeholder="Filtrar por banda ou álbum..."
+          aria-label="Filtrar por banda ou álbum"
         >
       </div>
     </section>
 
-    <div id="albums-list" class="albums-list" aria-live="polite">
+    <div class="filter-bar" role="tablist" aria-label="Filtrar álbuns por status">
+      <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+        Todos <span class="filter-count" data-count="all">0</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
+        Escutado <span class="filter-count" data-count="listened">0</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
+        Quero ouvir <span class="filter-count" data-count="want">0</span>
+      </button>
+    </div>
+
+    <div id="albums-list" class="albums-catalog" aria-live="polite">
       <p class="loading-text">Carregando álbuns...</p>
     </div>
   </main>
