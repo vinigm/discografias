@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="timeline">
+<body data-page="timeline" class="wide-page">
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand">
@@ -27,26 +27,48 @@
   </header>
 
   <main class="container main-content">
-    <section class="page-head page-head-compact">
-      <div>
-        <h1 class="page-title">Linha do Tempo</h1>
-        <p id="timeline-summary" class="section-subtitle">1900 — 2026 · Carregando...</p>
-      </div>
-      <div class="timeline-head-controls">
-        <label class="toggle-empty-label">
-          <input type="checkbox" id="toggle-empty-decades" checked>
-          <span>Mostrar décadas vazias</span>
-        </label>
-      </div>
-    </section>
+    <div class="catalog-layout">
+      <aside class="bands-sidebar" aria-label="Filtrar por bandas">
+        <div class="bands-sidebar-head">
+          <div class="bands-sidebar-title-wrap">
+            <h2 class="bands-sidebar-title">Bandas</h2>
+            <span id="bands-selected-badge" class="bands-selected-badge" hidden></span>
+          </div>
+          <button type="button" id="bands-clear-btn" class="bands-clear-btn" hidden>Limpar</button>
+        </div>
+        <input
+          type="search"
+          id="bands-sidebar-search"
+          class="bands-sidebar-search"
+          placeholder="Buscar banda..."
+          aria-label="Buscar banda na lista"
+        >
+        <div id="bands-filter-list" class="bands-filter-list"></div>
+      </aside>
 
-    <div class="timeline-sticky-bar">
-      <div id="genre-filter-bar" class="filter-bar genre-filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
-      <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
-    </div>
+      <div class="catalog-main">
+        <section class="page-head page-head-compact">
+          <div>
+            <h1 class="page-title">Linha do Tempo</h1>
+            <p id="timeline-summary" class="section-subtitle">1900 — 2026 · Carregando...</p>
+          </div>
+          <div class="timeline-head-controls">
+            <label class="toggle-empty-label">
+              <input type="checkbox" id="toggle-empty-decades" checked>
+              <span>Mostrar décadas vazias</span>
+            </label>
+          </div>
+        </section>
 
-    <div id="timeline-container" class="timeline" aria-live="polite">
-      <p class="loading-text">Carregando linha do tempo...</p>
+        <div class="timeline-sticky-bar">
+          <div id="genre-filter-bar" class="filter-bar genre-filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>
+          <nav id="decade-ruler" class="decade-ruler" aria-label="Atalhos por década (1900 a 2026)"></nav>
+        </div>
+
+        <div id="timeline-container" class="timeline" aria-live="polite">
+          <p class="loading-text">Carregando linha do tempo...</p>
+        </div>
+      </div>
     </div>
   </main>
 

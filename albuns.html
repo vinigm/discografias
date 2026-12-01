@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="albums">
+<body data-page="albums" class="wide-page">
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand">
@@ -27,41 +27,63 @@
   </header>
 
   <main class="container main-content">
-    <section class="page-head page-head-compact">
-      <div>
-        <h1 class="page-title">Álbuns</h1>
-        <p id="albums-count" class="section-subtitle">Carregando...</p>
-      </div>
-    </section>
-
-    <div class="albums-sticky-bar">
-      <div class="albums-sticky-top">
-        <div class="filter-bar" role="tablist" aria-label="Filtrar álbuns por status">
-          <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
-            Todos <span class="filter-count" data-count="all">0</span>
-          </button>
-          <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
-            Escutado <span class="filter-count" data-count="listened">0</span>
-          </button>
-          <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
-            Quero ouvir <span class="filter-count" data-count="want">0</span>
-          </button>
+    <div class="catalog-layout">
+      <aside class="bands-sidebar" aria-label="Filtrar por bandas">
+        <div class="bands-sidebar-head">
+          <div class="bands-sidebar-title-wrap">
+            <h2 class="bands-sidebar-title">Bandas</h2>
+            <span id="bands-selected-badge" class="bands-selected-badge" hidden></span>
+          </div>
+          <button type="button" id="bands-clear-btn" class="bands-clear-btn" hidden>Limpar</button>
         </div>
-
         <input
           type="search"
-          id="album-search"
-          class="search-input"
-          placeholder="Filtrar por banda ou álbum..."
-          aria-label="Filtrar por banda ou álbum"
+          id="bands-sidebar-search"
+          class="bands-sidebar-search"
+          placeholder="Buscar banda..."
+          aria-label="Buscar banda na lista"
         >
+        <div id="bands-filter-list" class="bands-filter-list"></div>
+      </aside>
+
+      <div class="catalog-main">
+        <section class="page-head page-head-compact">
+          <div>
+            <h1 class="page-title">Álbuns</h1>
+            <p id="albums-count" class="section-subtitle">Carregando...</p>
+          </div>
+        </section>
+
+        <div class="albums-sticky-bar">
+          <div class="albums-sticky-top">
+            <div class="filter-bar" role="tablist" aria-label="Filtrar álbuns por status">
+              <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+                Todos <span class="filter-count" data-count="all">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter="listened" role="tab" aria-selected="false">
+                Escutado <span class="filter-count" data-count="listened">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-filter="want" role="tab" aria-selected="false">
+                Quero ouvir <span class="filter-count" data-count="want">0</span>
+              </button>
+            </div>
+
+            <input
+              type="search"
+              id="album-search"
+              class="search-input"
+              placeholder="Filtrar por banda ou álbum..."
+              aria-label="Filtrar por banda ou álbum"
+            >
+          </div>
+
+          <nav id="alpha-ruler" class="alpha-ruler" aria-label="Atalho alfabético por banda"></nav>
+        </div>
+
+        <div id="albums-list" class="albums-catalog" aria-live="polite">
+          <p class="loading-text">Carregando álbuns...</p>
+        </div>
       </div>
-
-      <nav id="alpha-ruler" class="alpha-ruler" aria-label="Atalho alfabético por banda"></nav>
-    </div>
-
-    <div id="albums-list" class="albums-catalog" aria-live="polite">
-      <p class="loading-text">Carregando álbuns...</p>
     </div>
   </main>
 

@@ -10,6 +10,8 @@
   let currentQuery = "";
   let currentGenre = "all";
   let showEmptyDecades = true;
+  const selectedBands = new Set();
+  let bandSidebarQuery = "";
 
   const TIMELINE_START_YEAR = 1900;
   const TIMELINE_END_YEAR = 2026;
@@ -814,6 +816,89 @@
     return tile;
   }
 
+  function renderBandsSidebar(scopedAlbums, onChange) {
+    const listEl = document.getElementById("bands-filter-list");
+    const badgeEl = document.getElementById("bands-selected-badge");
+    const clearBtn = document.getElementById("bands-clear-btn");
+    if (!listEl) return;
+
+    const counts = new Map();
+    for (const album of scopedAlbums) {
+      counts.set(album.artist, (counts.get(album.artist) || 0) + 1);
+    }
+    // Keep any already-selected band visible so the user can uncheck it
+    for (const artist of selectedBands) {
+      if (!counts.has(artist)) counts.set(artist, 0);
+    }
+
+    const q = bandSidebarQuery.trim().toLowerCase();
+    const sortedArtists = Array.from(counts.keys())
+      .filter((name) => !q || name.toLowerCase().includes(q))
+      .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+
+    if (badgeEl) {
+      if (selectedBands.size > 0) {
+        badgeEl.textContent = String(selectedBands.size);
+        badgeEl.hidden = false;
+      } else {
+        badgeEl.hidden = true;
+      }
+    }
+
+    if (clearBtn) {
+      clearBtn.hidden = selectedBands.size === 0;
+    }
+
+    listEl.innerHTML = "";
+    if (sortedArtists.length === 0) {
+      listEl.innerHTML = '<p class="bands-empty-msg">Nenhuma banda encontrada.</p>';
+      return;
+    }
+
+    sortedArtists.forEach((artist) => {
+      const checked = selectedBands.has(artist);
+      const count = counts.get(artist) || 0;
+
+      const label = document.createElement("label");
+      label.className = `band-option${checked ? " is-checked" : ""}`;
+      label.innerHTML = `
+        <input type="checkbox"${checked ? " checked" : ""}>
+        <span class="band-option-name" title="${escapeHtml(artist)}">${escapeHtml(artist)}</span>
+        <span class="band-option-count">${count}</span>
+      `;
+
+      const checkbox = label.querySelector("input");
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          selectedBands.add(artist);
+        } else {
+          selectedBands.delete(artist);
+        }
+        onChange();
+      });
+
+      listEl.appendChild(label);
+    });
+  }
+
+  function wireBandsSidebarControls(onChange) {
+    const searchInput = document.getElementById("bands-sidebar-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", (event) => {
+        bandSidebarQuery = event.target.value;
+        onChange();
+      });
+    }
+
+    const clearBtn = document.getElementById("bands-clear-btn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        selectedBands.clear();
+        onChange();
+      });
+    }
+  }
+
   function renderAlbumsPage() {
     const listEl = document.getElementById("albums-list");
     const countEl = document.getElementById("albums-count");
@@ -821,11 +906,17 @@
 
     updateFilterCounts();
 
+    const statusScoped = albumsCatalog.filter((album) => {
+      const status = getAlbumStatus(album);
+      return currentFilter === "all" || status === currentFilter;
+    });
+
+    renderBandsSidebar(statusScoped, renderAlbumsPage);
+
     const normalized = currentQuery.trim().toLowerCase();
 
-    const filtered = albumsCatalog.filter((album) => {
-      const status = getAlbumStatus(album);
-      if (currentFilter !== "all" && status !== currentFilter) return false;
+    const filtered = statusScoped.filter((album) => {
+      if (selectedBands.size > 0 && !selectedBands.has(album.artist)) return false;
       if (!normalized) return true;
       return (
         album.title.toLowerCase().includes(normalized) ||
@@ -848,12 +939,20 @@
         ? "para ouvir"
         : "registrado";
 
+    const bandSuffix =
+      selectedBands.size > 0
+        ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda selecionada" : "bandas selecionadas"}`
+        : "";
+
     countEl.textContent = `${filtered.length} ${
       filtered.length === 1 ? `álbum ${singularFilterLabel}` : `álbuns ${filterLabel}`
-    }`;
+    }${bandSuffix}`;
+
+    const alphaRuler = document.getElementById("alpha-ruler");
 
     listEl.innerHTML = "";
     if (filtered.length === 0) {
+      if (alphaRuler) alphaRuler.innerHTML = "";
       listEl.innerHTML = '<p class="empty-state">Nenhum álbum encontrado neste filtro.</p>';
       return;
     }
@@ -878,7 +977,6 @@
       return a.localeCompare(b, "pt-BR");
     });
 
-    const alphaRuler = document.getElementById("alpha-ruler");
     if (alphaRuler) {
       alphaRuler.innerHTML = "";
       sortedLetters.forEach((letter) => {
@@ -1026,7 +1124,7 @@
     const summaryEl = document.getElementById("timeline-summary");
     if (!container || !ruler || !summaryEl) return;
 
-    const filtered = albumsCatalog.filter((album) => {
+    const genreScoped = albumsCatalog.filter((album) => {
       const year = Number(album.year);
       if (!Number.isFinite(year) || year < TIMELINE_START_YEAR || year > TIMELINE_END_YEAR) {
         return false;
@@ -1035,8 +1133,19 @@
       return (album.genre || "Sem gênero").trim() === currentGenre;
     });
 
+    renderBandsSidebar(genreScoped, renderTimelinePage);
+
+    const filtered =
+      selectedBands.size > 0
+        ? genreScoped.filter((album) => selectedBands.has(album.artist))
+        : genreScoped;
+
     const genreSuffix = currentGenre === "all" ? "" : ` · ${currentGenre}`;
-    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${genreSuffix} · ${filtered.length} ${
+    const bandSuffix =
+      selectedBands.size > 0
+        ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda" : "bandas"}`
+        : "";
+    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${genreSuffix}${bandSuffix} · ${filtered.length} ${
       filtered.length === 1 ? "álbum" : "álbuns"
     }`;
 
@@ -1186,9 +1295,18 @@
       const urlQuery = params.get("q");
       const searchInput = document.getElementById("album-search");
       if (urlQuery) {
-        currentQuery = urlQuery;
-        if (searchInput) searchInput.value = urlQuery;
+        const exactArtist = albumsCatalog.find(
+          (a) => a.artist.toLowerCase() === urlQuery.trim().toLowerCase()
+        );
+        if (exactArtist) {
+          selectedBands.add(exactArtist.artist);
+        } else {
+          currentQuery = urlQuery;
+          if (searchInput) searchInput.value = urlQuery;
+        }
       }
+
+      wireBandsSidebarControls(renderAlbumsPage);
 
       const pills = document.querySelectorAll(".filter-pill");
       pills.forEach((pill) => {
@@ -1229,6 +1347,7 @@
           renderTimelinePage();
         });
       }
+      wireBandsSidebarControls(renderTimelinePage);
       renderTimelineGenreFilters();
       renderTimelinePage();
     }
