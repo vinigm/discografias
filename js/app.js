@@ -123,6 +123,9 @@
   }
 
   function getAlbumStatus(album) {
+    if (typeof getAlbumRating(album) === "number") {
+      return "listened";
+    }
     if (Object.prototype.hasOwnProperty.call(savedStatuses, album.id)) {
       const s = savedStatuses[album.id];
       if (s === "listened" || s === "listening" || s === "want") return s;
@@ -164,6 +167,10 @@
   function setAlbumRating(albumId, value) {
     savedAlbumRatings[albumId] = value;
     saveStorageObject(ALBUM_RATINGS_V2_KEY, savedAlbumRatings);
+    if (typeof value === "number") {
+      savedStatuses[albumId] = "listened";
+      saveStorageObject(STATUS_STORAGE_KEY, savedStatuses);
+    }
     updateDirtyIndicator();
   }
 
@@ -622,21 +629,27 @@
       }, 2200);
     }
 
+    function syncStatusButtons(statusValue) {
+      card.querySelectorAll(".status-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.statusValue === statusValue);
+      });
+      const eyebrowEl = document.querySelector(".section-intro .eyebrow");
+      const params = new URLSearchParams(window.location.search);
+      if (eyebrowEl && params.get("album")) {
+        eyebrowEl.textContent = getStatusLabel(statusValue);
+      }
+    }
+
     card.querySelectorAll(".status-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextStatus = btn.dataset.statusValue;
-        setAlbumStatus(album.id, nextStatus);
-        card.querySelectorAll(".status-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.statusValue === nextStatus);
-        });
-        flashSaved(`Marcado como "${getStatusLabel(nextStatus)}"`);
-
-        // Update page eyebrow if viewing a single album on ouvindo-agora.html?album=...
-        const eyebrowEl = document.querySelector(".section-intro .eyebrow");
-        const params = new URLSearchParams(window.location.search);
-        if (eyebrowEl && params.get("album")) {
-          eyebrowEl.textContent = getStatusLabel(nextStatus);
+        if (typeof getAlbumRating(album) === "number" && nextStatus !== "listened") {
+          flashSaved('Álbuns com nota ficam em "Escutado" — limpe a nota para alterar');
+          return;
         }
+        setAlbumStatus(album.id, nextStatus);
+        syncStatusButtons(nextStatus);
+        flashSaved(`Marcado como "${getStatusLabel(nextStatus)}"`);
       });
     });
 
@@ -647,6 +660,9 @@
         if (parsed === undefined) return;
         setAlbumRating(album.id, parsed);
         ratingInput.classList.toggle("has-value", parsed !== null);
+        if (typeof parsed === "number") {
+          syncStatusButtons("listened");
+        }
         flashSaved();
       });
 
@@ -661,6 +677,9 @@
         setAlbumRating(album.id, parsed);
         ratingInput.value = formatRating(parsed);
         ratingInput.classList.toggle("has-value", parsed !== null);
+        if (typeof parsed === "number") {
+          syncStatusButtons("listened");
+        }
       });
 
       ratingInput.addEventListener("keydown", (event) => {
@@ -674,6 +693,7 @@
           ratingInput.value = formatRating(next);
           setAlbumRating(album.id, next);
           ratingInput.classList.add("has-value");
+          syncStatusButtons("listened");
           flashSaved();
         } else if (event.key === "Enter") {
           ratingInput.blur();
