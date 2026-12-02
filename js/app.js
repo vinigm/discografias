@@ -1,9 +1,11 @@
 (() => {
-  const RATINGS_STORAGE_KEY = "discografias:ratings:v1";
+  const ALBUM_RATINGS_STORAGE_KEY = "discografias:album-ratings:v1";
+  const LEGACY_TRACK_RATINGS_KEY = "discografias:ratings:v1";
   const STATUS_STORAGE_KEY = "discografias:status:v1";
 
   let albumsCatalog = [];
-  let savedRatings = loadStorageObject(RATINGS_STORAGE_KEY);
+  let savedAlbumRatings = loadStorageObject(ALBUM_RATINGS_STORAGE_KEY);
+  let legacyTrackRatings = loadStorageObject(LEGACY_TRACK_RATINGS_KEY);
   let savedStatuses = loadStorageObject(STATUS_STORAGE_KEY);
 
   let currentFilter = "all";
@@ -57,25 +59,49 @@
     saveStorageObject(STATUS_STORAGE_KEY, savedStatuses);
   }
 
-  function getTrackRating(album, track) {
-    const albumOverrides = savedRatings[album.id];
-    if (albumOverrides && Object.prototype.hasOwnProperty.call(albumOverrides, track.number)) {
-      return albumOverrides[track.number];
+  function getLegacyTrackAverage(album) {
+    const overrides = legacyTrackRatings[album.id];
+    let sum = 0;
+    let count = 0;
+    for (const track of album.tracks || []) {
+      let val = null;
+      if (overrides && Object.prototype.hasOwnProperty.call(overrides, track.number)) {
+        val = overrides[track.number];
+      } else if (typeof track.rating === "number") {
+        val = track.rating;
+      }
+      if (typeof val === "number") {
+        sum += val;
+        count += 1;
+      }
     }
-    return typeof track.rating === "number" ? track.rating : null;
+    if (count === 0) return null;
+    return Math.round((sum / count) * 10) / 10;
   }
 
-  function setTrackRating(albumId, trackNumber, value) {
-    if (!savedRatings[albumId]) {
-      savedRatings[albumId] = {};
+  function getAlbumRating(album) {
+    if (Object.prototype.hasOwnProperty.call(savedAlbumRatings, album.id)) {
+      const val = savedAlbumRatings[album.id];
+      return typeof val === "number" ? val : null;
     }
-    savedRatings[albumId][trackNumber] = value;
-    saveStorageObject(RATINGS_STORAGE_KEY, savedRatings);
+    if (typeof album.rating === "number") {
+      return album.rating;
+    }
+    return getLegacyTrackAverage(album);
   }
 
-  function clearAlbumRatings(albumId) {
-    delete savedRatings[albumId];
-    saveStorageObject(RATINGS_STORAGE_KEY, savedRatings);
+  function setAlbumRating(albumId, value) {
+    savedAlbumRatings[albumId] = value;
+    saveStorageObject(ALBUM_RATINGS_STORAGE_KEY, savedAlbumRatings);
+  }
+
+  function clearAlbumRating(albumId) {
+    savedAlbumRatings[albumId] = null;
+    saveStorageObject(ALBUM_RATINGS_STORAGE_KEY, savedAlbumRatings);
+    if (Object.prototype.hasOwnProperty.call(legacyTrackRatings, albumId)) {
+      delete legacyTrackRatings[albumId];
+      saveStorageObject(LEGACY_TRACK_RATINGS_KEY, legacyTrackRatings);
+    }
   }
 
   function parseRatingInput(raw) {
@@ -93,22 +119,10 @@
   }
 
   function computeAlbumScore(album) {
-    let sum = 0;
-    let count = 0;
-    for (const track of album.tracks) {
-      const rating = getTrackRating(album, track);
-      if (typeof rating === "number") {
-        sum += rating;
-        count += 1;
-      }
-    }
-    if (count === 0) {
-      return { average: null, ratedCount: 0, totalCount: album.tracks.length };
-    }
+    const rating = getAlbumRating(album);
     return {
-      average: Math.round((sum / count) * 10) / 10,
-      ratedCount: count,
-      totalCount: album.tracks.length,
+      average: rating,
+      totalCount: (album.tracks || []).length,
     };
   }
 
@@ -136,10 +150,7 @@
     return albumsCatalog.map((album) => ({
       ...album,
       status: getAlbumStatus(album),
-      tracks: album.tracks.map((track) => ({
-        ...track,
-        rating: getTrackRating(album, track),
-      })),
+      rating: getAlbumRating(album),
     }));
   }
 
@@ -150,22 +161,6 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
-
-  function updateScoreUI(card, album) {
-    const { average, ratedCount, totalCount } = computeAlbumScore(album);
-    const numberEl = card.querySelector("[data-score-number]");
-    const progressEl = card.querySelector("[data-score-progress]");
-
-    if (average === null) {
-      numberEl.textContent = "—";
-      numberEl.classList.add("is-empty");
-      progressEl.textContent = `0 de ${totalCount} faixas avaliadas`;
-    } else {
-      numberEl.textContent = average.toFixed(1);
-      numberEl.classList.remove("is-empty");
-      progressEl.textContent = `${ratedCount} de ${totalCount} ${ratedCount === 1 ? "faixa avaliada" : "faixas avaliadas"}`;
-    }
   }
 
   function renderAlbumCard(album) {
@@ -182,32 +177,19 @@
     ].filter(Boolean);
 
     const status = getAlbumStatus(album);
+    const currentRating = getAlbumRating(album);
+    const formattedRating = formatRating(currentRating);
 
     const tracksMarkup = album.tracks
-      .map((track) => {
-        const rating = getTrackRating(album, track);
-        const formatted = formatRating(rating);
-        const hasValClass = formatted !== "" ? " has-value" : "";
-
-        return `
+      .map(
+        (track) => `
           <li class="track-row">
             <span class="track-num">${track.number}</span>
             <span class="track-title" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</span>
             <span class="track-duration">${escapeHtml(track.duration)}</span>
-            <span class="track-rating-cell">
-              <input
-                type="text"
-                inputmode="decimal"
-                class="rating-input${hasValClass}"
-                data-track-number="${track.number}"
-                value="${formatted}"
-                placeholder="—"
-                aria-label="Nota de 0 a 10 para ${escapeHtml(track.title)}"
-              >
-            </span>
           </li>
-        `;
-      })
+        `
+      )
       .join("");
 
     card.innerHTML = `
@@ -233,13 +215,21 @@
           <button type="button" class="status-btn${status === "want" ? " active" : ""}" data-status-value="want">Quero ouvir</button>
         </div>
 
-        <div class="score-box" aria-live="polite">
+        <div class="score-box">
           <div class="score-label-group">
-            <span class="score-label">Nota final</span>
-            <span class="score-progress" data-score-progress></span>
+            <label class="score-label" for="rating-${escapeHtml(album.id)}">Nota do álbum</label>
+            <span class="score-progress">de 0 a 10</span>
           </div>
           <div class="score-value">
-            <span class="score-number" data-score-number>—</span>
+            <input
+              id="rating-${escapeHtml(album.id)}"
+              type="text"
+              inputmode="decimal"
+              class="album-rating-input${formattedRating !== "" ? " has-value" : ""}"
+              value="${formattedRating}"
+              placeholder="—"
+              aria-label="Nota de 0 a 10 para o álbum ${escapeHtml(album.title)}"
+            >
             <span class="score-scale">/ 10</span>
           </div>
         </div>
@@ -250,7 +240,6 @@
           <span class="col-num">#</span>
           <span class="col-title">Música</span>
           <span class="col-duration">Duração</span>
-          <span class="col-rating">Nota</span>
         </div>
 
         <ol class="tracklist">
@@ -258,16 +247,14 @@
         </ol>
 
         <div class="card-toolbar">
-          <span class="save-hint" data-save-hint>Notas salvas neste navegador</span>
+          <span class="save-hint" data-save-hint>Nota salva neste navegador</span>
           <div class="toolbar-actions">
             <button type="button" class="btn-subtle" data-action="copy-json">Copiar JSON</button>
-            <button type="button" class="btn-subtle" data-action="clear-ratings">Limpar notas</button>
+            <button type="button" class="btn-subtle" data-action="clear-ratings">Limpar nota</button>
           </div>
         </div>
       </div>
     `;
-
-    updateScoreUI(card, album);
 
     const saveHintEl = card.querySelector("[data-save-hint]");
     let saveTimer = null;
@@ -276,7 +263,7 @@
       saveHintEl.textContent = msg;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
-        saveHintEl.textContent = "Notas salvas neste navegador";
+        saveHintEl.textContent = "Nota salva neste navegador";
       }, 1800);
     }
 
@@ -298,59 +285,45 @@
       });
     });
 
-    card.querySelectorAll(".rating-input").forEach((input) => {
-      const trackNumber = Number(input.dataset.trackNumber);
-
-      input.addEventListener("input", () => {
-        const parsed = parseRatingInput(input.value);
+    const ratingInput = card.querySelector(".album-rating-input");
+    if (ratingInput) {
+      ratingInput.addEventListener("input", () => {
+        const parsed = parseRatingInput(ratingInput.value);
         if (parsed === undefined) return;
-        setTrackRating(album.id, trackNumber, parsed);
-        input.classList.toggle("has-value", parsed !== null);
-        updateScoreUI(card, album);
+        setAlbumRating(album.id, parsed);
+        ratingInput.classList.toggle("has-value", parsed !== null);
         flashSaved();
       });
 
-      input.addEventListener("blur", () => {
-        const parsed = parseRatingInput(input.value);
+      ratingInput.addEventListener("blur", () => {
+        const parsed = parseRatingInput(ratingInput.value);
         if (parsed === undefined) {
-          const current = getTrackRating(
-            album,
-            album.tracks.find((t) => t.number === trackNumber)
-          );
-          input.value = formatRating(current);
-          input.classList.toggle("has-value", current !== null);
+          const current = getAlbumRating(album);
+          ratingInput.value = formatRating(current);
+          ratingInput.classList.toggle("has-value", current !== null);
           return;
         }
-        setTrackRating(album.id, trackNumber, parsed);
-        input.value = formatRating(parsed);
-        input.classList.toggle("has-value", parsed !== null);
-        updateScoreUI(card, album);
+        setAlbumRating(album.id, parsed);
+        ratingInput.value = formatRating(parsed);
+        ratingInput.classList.toggle("has-value", parsed !== null);
       });
 
-      input.addEventListener("keydown", (event) => {
+      ratingInput.addEventListener("keydown", (event) => {
         if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          const parsed = parseRatingInput(input.value);
+          const parsed = parseRatingInput(ratingInput.value);
           const base = typeof parsed === "number" ? parsed : 0;
           const delta = event.key === "ArrowUp" ? 0.5 : -0.5;
           const next = Math.min(10, Math.max(0, Math.round((base + delta) * 10) / 10));
-          input.value = formatRating(next);
-          setTrackRating(album.id, trackNumber, next);
-          input.classList.add("has-value");
-          updateScoreUI(card, album);
+          ratingInput.value = formatRating(next);
+          setAlbumRating(album.id, next);
+          ratingInput.classList.add("has-value");
           flashSaved();
         } else if (event.key === "Enter") {
-          const inputs = Array.from(card.querySelectorAll(".rating-input"));
-          const idx = inputs.indexOf(input);
-          if (idx >= 0 && idx < inputs.length - 1) {
-            inputs[idx + 1].focus();
-            inputs[idx + 1].select();
-          } else {
-            input.blur();
-          }
+          ratingInput.blur();
         }
       });
-    });
+    }
 
     const copyBtn = card.querySelector('[data-action="copy-json"]');
     copyBtn.addEventListener("click", async () => {
@@ -371,20 +344,15 @@
 
     const clearBtn = card.querySelector('[data-action="clear-ratings"]');
     clearBtn.addEventListener("click", () => {
-      const hasAny = album.tracks.some((t) => getTrackRating(album, t) !== null);
-      if (!hasAny) return;
-      if (!window.confirm(`Limpar todas as notas de "${album.title}"?`)) return;
+      if (getAlbumRating(album) === null) return;
+      if (!window.confirm(`Limpar a nota de "${album.title}"?`)) return;
 
-      clearAlbumRatings(album.id);
-      card.querySelectorAll(".rating-input").forEach((input) => {
-        const trackNum = Number(input.dataset.trackNumber);
-        const track = album.tracks.find((t) => t.number === trackNum);
-        const defaultRating = track && typeof track.rating === "number" ? track.rating : null;
-        input.value = formatRating(defaultRating);
-        input.classList.toggle("has-value", defaultRating !== null);
-      });
-      updateScoreUI(card, album);
-      saveHintEl.textContent = "Notas locais limpas";
+      clearAlbumRating(album.id);
+      if (ratingInput) {
+        ratingInput.value = "";
+        ratingInput.classList.remove("has-value");
+      }
+      saveHintEl.textContent = "Nota limpa";
     });
 
     return card;
@@ -412,7 +380,7 @@
             <span class="eyebrow">${escapeHtml(statusLabel)}</span>
             <a href="albuns.html" class="back-link">&larr; Voltar para Álbuns</a>
           </div>
-          <p class="section-subtitle">Dê uma nota de 0 a 10 para cada faixa — marque como <strong>Ouvindo</strong> para manter na página Ouvindo agora.</p>
+          <p class="section-subtitle">Dê uma nota de 0 a 10 para o álbum — marque como <strong>Ouvindo</strong> para manter na página Ouvindo agora.</p>
         `;
       }
       document.title = `${targetAlbum.title} — ${targetAlbum.artist} · Discografias`;
@@ -428,7 +396,7 @@
         listeningAlbums.length > 0
           ? `${listeningAlbums.length} ${
               listeningAlbums.length === 1 ? "álbum na fila" : "álbuns na fila"
-            } · dê notas de 0 a 10 para cada faixa e marque como Escutado ao finalizar.`
+            } · dê uma nota de 0 a 10 para o álbum e marque como Escutado ao finalizar.`
           : 'Nenhum álbum marcado como "Ouvindo agora".';
       introSection.innerHTML = `
         <span class="eyebrow">Ouvindo agora</span>
@@ -542,7 +510,6 @@
     const sortedRatedAlbums = ratedAlbums.slice().sort(
       (a, b) =>
         b.average - a.average ||
-        b.ratedCount - a.ratedCount ||
         a.album.title.localeCompare(b.album.title, "pt-BR")
     );
 
@@ -623,7 +590,7 @@
               <span class="big-number-score">${bestAlbum.average.toFixed(1)}</span>
               <span class="big-number-score-scale">/ 10</span>
             </div>
-            <span class="big-number-meta">${bestAlbum.ratedCount}/${bestAlbum.totalCount} faixas</span>
+            <span class="big-number-meta">nota do álbum</span>
           </div>
         </a>
       `

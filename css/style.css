@@ -747,7 +747,7 @@ body {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -769,35 +769,58 @@ body {
 }
 
 .score-progress {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .score-value {
   display: flex;
-  align-items: baseline;
-  gap: 3px;
+  align-items: center;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.score-number {
-  font-size: 1.65rem;
+.album-rating-input {
+  width: 68px;
+  height: 40px;
+  padding: 0 8px;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
-  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.score-number.is-empty {
-  color: var(--ink-muted);
+.album-rating-input::placeholder {
+  color: #b5b5b5;
   font-weight: 500;
 }
 
+.album-rating-input:hover {
+  border-color: #c4c4c4;
+}
+
+.album-rating-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(214, 40, 57, 0.12);
+}
+
+.album-rating-input.has-value {
+  color: var(--accent);
+  border-color: #d8d8d8;
+}
+
 .score-scale {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--ink-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -810,7 +833,7 @@ body {
 
 .tracklist-header {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 56px 76px;
+  grid-template-columns: 34px minmax(0, 1fr) 56px;
   gap: 12px;
   padding: 0 8px 10px;
   border-bottom: 1px solid var(--border);
@@ -821,8 +844,7 @@ body {
   color: var(--ink-muted);
 }
 
-.col-duration,
-.col-rating {
+.col-duration {
   text-align: right;
 }
 
@@ -834,10 +856,10 @@ body {
 
 .track-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 56px 76px;
+  grid-template-columns: 34px minmax(0, 1fr) 56px;
   gap: 12px;
   align-items: center;
-  padding: 10px 8px;
+  padding: 9px 8px;
   border-bottom: 1px solid var(--border-subtle);
   border-radius: 6px;
   transition: background-color 0.12s ease;
@@ -1765,7 +1787,7 @@ a.ranking-row:hover {
 
   .tracklist-header,
   .track-row {
-    grid-template-columns: 26px minmax(0, 1fr) 46px 64px;
+    grid-template-columns: 26px minmax(0, 1fr) 46px;
     gap: 8px;
     padding-left: 4px;
     padding-right: 4px;

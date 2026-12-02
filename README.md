@@ -5,7 +5,7 @@ Site simples no GitHub Pages para registrar os álbuns escutados, avaliar cada f
 ## Páginas
 
 - **Início (`index.html`)**: painel de resumo com Big Numbers (*Melhor banda*, *Melhor álbum*, *Melhor estilo*, *Média geral*), **Notas por estilo musical**, **Notas por banda** e ranking dos álbuns avaliados.
-- **Ouvindo agora (`ouvindo-agora.html`)**: exibe o álbum em destaque — ou qualquer álbum clicado nas demais páginas — com a lista de faixas, campos para dar notas de 0 a 10, cálculo automático da nota final e status (`Escutado` / `Quero ouvir`).
+- **Ouvindo agora (`ouvindo-agora.html`)**: exibe os álbuns marcados como *Ouvindo* — ou qualquer álbum clicado nas demais páginas — com a lista de faixas, campo único para dar nota de 0 a 10 ao álbum e status (`Escutado` / `Ouvindo` / `Quero ouvir`).
 - **Álbuns (`albuns.html`)**: grade minimalista com ano, nome, capa e nota final, dividida alfabeticamente pelo nome da banda com barra A–Z e filtro entre **Todos**, **Escutado** e **Quero ouvir**.
 - **Linha do Tempo (`linha-do-tempo.html`)**: linha cronológica compacta de **1900 até 2026** organizada por décadas e anos, com régua rápida e filtro por gênero musical.
 
