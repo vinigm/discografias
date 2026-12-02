@@ -18,12 +18,25 @@
   let isSavingToGitHub = false;
 
   let currentFilter = "all";
-  let currentScoreFilter = "all";
+  const selectedScoreBuckets = new Set();
   let currentQuery = "";
   let currentGenre = "all";
   let showEmptyDecades = true;
   const selectedBands = new Set();
   let bandSidebarQuery = "";
+
+  const SCORE_BUCKETS = [
+    { id: "0-10", label: "0–10", min: 0, max: 9 },
+    { id: "10-20", label: "10–20", min: 10, max: 19 },
+    { id: "20-30", label: "20–30", min: 20, max: 29 },
+    { id: "30-40", label: "30–40", min: 30, max: 39 },
+    { id: "40-50", label: "40–50", min: 40, max: 49 },
+    { id: "50-60", label: "50–60", min: 50, max: 59 },
+    { id: "60-70", label: "60–70", min: 60, max: 69 },
+    { id: "70-80", label: "70–80", min: 70, max: 79 },
+    { id: "80-90", label: "80–90", min: 80, max: 89 },
+    { id: "90-100", label: "90–100", min: 90, max: 100 },
+  ];
 
   const TIMELINE_START_YEAR = 1900;
   const TIMELINE_END_YEAR = 2026;
@@ -195,43 +208,73 @@
     return Number.isInteger(value) ? String(value) : value.toFixed(1);
   }
 
+  function getScoreBucketId(rating) {
+    if (typeof rating !== "number" || !Number.isFinite(rating)) return null;
+    for (const b of SCORE_BUCKETS) {
+      if (rating >= b.min && rating <= b.max) return b.id;
+    }
+    return null;
+  }
+
   function matchesScoreFilter(album) {
-    if (currentScoreFilter === "all") return true;
-    const rating = getAlbumRating(album);
-    if (currentScoreFilter === "rated") return rating !== null;
-    if (currentScoreFilter === "unrated") return rating === null;
-    if (rating === null) return false;
-    if (currentScoreFilter === "90-100") return rating >= 90;
-    if (currentScoreFilter === "80-89") return rating >= 80 && rating <= 89;
-    if (currentScoreFilter === "70-79") return rating >= 70 && rating <= 79;
-    if (currentScoreFilter === "60-69") return rating >= 60 && rating <= 69;
-    if (currentScoreFilter === "0-59") return rating < 60;
-    return true;
+    if (selectedScoreBuckets.size === 0) return true;
+    const bucketId = getScoreBucketId(getAlbumRating(album));
+    return bucketId !== null && selectedScoreBuckets.has(bucketId);
   }
 
   function getScoreFilterLabel() {
-    switch (currentScoreFilter) {
-      case "90-100": return "nota 90–100";
-      case "80-89": return "nota 80–89";
-      case "70-79": return "nota 70–79";
-      case "60-69": return "nota 60–69";
-      case "0-59": return "abaixo de 60";
-      case "rated": return "com nota";
-      case "unrated": return "sem nota";
-      default: return "";
-    }
+    if (selectedScoreBuckets.size === 0) return "";
+    const labels = SCORE_BUCKETS.filter((b) => selectedScoreBuckets.has(b.id)).map((b) => b.label);
+    return `nota ${labels.join(", ")}`;
   }
 
-  function wireScoreFilterControl(onChange) {
-    const select = document.getElementById("score-filter");
-    if (!select) return;
-    select.value = currentScoreFilter;
-    select.classList.toggle("is-active", currentScoreFilter !== "all");
-    select.addEventListener("change", () => {
-      currentScoreFilter = select.value;
-      select.classList.toggle("is-active", currentScoreFilter !== "all");
-      onChange();
+  function renderScoreRuler(scopedAlbums, onChange) {
+    const bar = document.getElementById("score-ruler");
+    if (!bar) return;
+
+    const counts = new Map();
+    SCORE_BUCKETS.forEach((b) => counts.set(b.id, 0));
+    for (const album of scopedAlbums) {
+      const bucketId = getScoreBucketId(getAlbumRating(album));
+      if (bucketId !== null) {
+        counts.set(bucketId, (counts.get(bucketId) || 0) + 1);
+      }
+    }
+
+    bar.innerHTML = '<span class="score-ruler-label">Nota</span>';
+
+    SCORE_BUCKETS.forEach((bucket) => {
+      const count = counts.get(bucket.id) || 0;
+      const selected = selectedScoreBuckets.has(bucket.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `score-chip${count > 0 ? " has-albums" : ""}${selected ? " is-selected" : ""}`;
+      btn.setAttribute("aria-pressed", String(selected));
+      btn.innerHTML = `${escapeHtml(bucket.label)}${
+        count > 0 ? `<span class="score-chip-count">${count}</span>` : ""
+      }`;
+      btn.addEventListener("click", () => {
+        if (selectedScoreBuckets.has(bucket.id)) {
+          selectedScoreBuckets.delete(bucket.id);
+        } else {
+          selectedScoreBuckets.add(bucket.id);
+        }
+        onChange();
+      });
+      bar.appendChild(btn);
     });
+
+    if (selectedScoreBuckets.size > 0) {
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "score-clear-btn";
+      clearBtn.textContent = "Limpar notas";
+      clearBtn.addEventListener("click", () => {
+        selectedScoreBuckets.clear();
+        onChange();
+      });
+      bar.appendChild(clearBtn);
+    }
   }
 
   function computeAlbumScore(album) {
@@ -1327,11 +1370,14 @@
 
     updateFilterCounts();
 
-    const statusAndScoreScoped = albumsCatalog.filter((album) => {
+    const statusScoped = albumsCatalog.filter((album) => {
       const status = getAlbumStatus(album);
-      if (currentFilter !== "all" && status !== currentFilter) return false;
-      return matchesScoreFilter(album);
+      return currentFilter === "all" || status === currentFilter;
     });
+
+    renderScoreRuler(statusScoped, renderAlbumsPage);
+
+    const statusAndScoreScoped = statusScoped.filter((album) => matchesScoreFilter(album));
 
     renderBandsSidebar(statusAndScoreScoped, renderAlbumsPage);
 
@@ -1365,7 +1411,7 @@
         ? "para ouvir"
         : "registrado";
 
-    const scoreSuffix = currentScoreFilter !== "all" ? ` · ${getScoreFilterLabel()}` : "";
+    const scoreSuffix = selectedScoreBuckets.size > 0 ? ` · ${getScoreFilterLabel()}` : "";
     const bandSuffix =
       selectedBands.size > 0
         ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda selecionada" : "bandas selecionadas"}`
@@ -1568,10 +1614,13 @@
 
     updateFilterCounts();
 
-    const statusScoped = inRange.filter((album) => {
-      if (currentFilter !== "all" && getAlbumStatus(album) !== currentFilter) return false;
-      return matchesScoreFilter(album);
-    });
+    const statusOnly = inRange.filter(
+      (album) => currentFilter === "all" || getAlbumStatus(album) === currentFilter
+    );
+
+    renderScoreRuler(statusOnly, renderTimelinePage);
+
+    const statusScoped = statusOnly.filter((album) => matchesScoreFilter(album));
 
     renderTimelineGenreFilters(statusScoped);
 
@@ -1589,7 +1638,7 @@
 
     const statusSuffix =
       currentFilter === "all" ? "" : ` · ${getStatusLabel(currentFilter)}`;
-    const scoreSuffix = currentScoreFilter === "all" ? "" : ` · ${getScoreFilterLabel()}`;
+    const scoreSuffix = selectedScoreBuckets.size === 0 ? "" : ` · ${getScoreFilterLabel()}`;
     const genreSuffix = currentGenre === "all" ? "" : ` · ${currentGenre}`;
     const bandSuffix =
       selectedBands.size > 0
@@ -1779,7 +1828,6 @@
       }
 
       wireBandsSidebarControls(renderAlbumsPage);
-      wireScoreFilterControl(renderAlbumsPage);
 
       const pills = document.querySelectorAll(".filter-pill");
       pills.forEach((pill) => {
@@ -1848,7 +1896,6 @@
         });
       }
       wireBandsSidebarControls(renderTimelinePage);
-      wireScoreFilterControl(renderTimelinePage);
       renderTimelinePage();
     }
   }
