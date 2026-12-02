@@ -71,10 +71,23 @@
               </button>
             </div>
 
-            <label class="toggle-empty-label">
-              <input type="checkbox" id="toggle-empty-decades" checked>
-              <span>Mostrar décadas vazias</span>
-            </label>
+            <div class="timeline-sticky-right">
+              <select id="score-filter" class="score-select" aria-label="Filtrar por nota">
+                <option value="all">Todas as notas</option>
+                <option value="90-100">Nota 90–100</option>
+                <option value="80-89">Nota 80–89</option>
+                <option value="70-79">Nota 70–79</option>
+                <option value="60-69">Nota 60–69</option>
+                <option value="0-59">Abaixo de 60</option>
+                <option value="rated">Com nota</option>
+                <option value="unrated">Sem nota</option>
+              </select>
+
+              <label class="toggle-empty-label">
+                <input type="checkbox" id="toggle-empty-decades" checked>
+                <span>Mostrar décadas vazias</span>
+              </label>
+            </div>
           </div>
 
           <div id="genre-filter-bar" class="filter-bar genre-filter-bar" role="tablist" aria-label="Filtrar por gênero musical"></div>

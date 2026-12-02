@@ -18,6 +18,7 @@
   let isSavingToGitHub = false;
 
   let currentFilter = "all";
+  let currentScoreFilter = "all";
   let currentQuery = "";
   let currentGenre = "all";
   let showEmptyDecades = true;
@@ -192,6 +193,45 @@
   function formatRating(value) {
     if (value === null || value === undefined) return "";
     return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  }
+
+  function matchesScoreFilter(album) {
+    if (currentScoreFilter === "all") return true;
+    const rating = getAlbumRating(album);
+    if (currentScoreFilter === "rated") return rating !== null;
+    if (currentScoreFilter === "unrated") return rating === null;
+    if (rating === null) return false;
+    if (currentScoreFilter === "90-100") return rating >= 90;
+    if (currentScoreFilter === "80-89") return rating >= 80 && rating <= 89;
+    if (currentScoreFilter === "70-79") return rating >= 70 && rating <= 79;
+    if (currentScoreFilter === "60-69") return rating >= 60 && rating <= 69;
+    if (currentScoreFilter === "0-59") return rating < 60;
+    return true;
+  }
+
+  function getScoreFilterLabel() {
+    switch (currentScoreFilter) {
+      case "90-100": return "nota 90–100";
+      case "80-89": return "nota 80–89";
+      case "70-79": return "nota 70–79";
+      case "60-69": return "nota 60–69";
+      case "0-59": return "abaixo de 60";
+      case "rated": return "com nota";
+      case "unrated": return "sem nota";
+      default: return "";
+    }
+  }
+
+  function wireScoreFilterControl(onChange) {
+    const select = document.getElementById("score-filter");
+    if (!select) return;
+    select.value = currentScoreFilter;
+    select.classList.toggle("is-active", currentScoreFilter !== "all");
+    select.addEventListener("change", () => {
+      currentScoreFilter = select.value;
+      select.classList.toggle("is-active", currentScoreFilter !== "all");
+      onChange();
+    });
   }
 
   function computeAlbumScore(album) {
@@ -1287,16 +1327,17 @@
 
     updateFilterCounts();
 
-    const statusScoped = albumsCatalog.filter((album) => {
+    const statusAndScoreScoped = albumsCatalog.filter((album) => {
       const status = getAlbumStatus(album);
-      return currentFilter === "all" || status === currentFilter;
+      if (currentFilter !== "all" && status !== currentFilter) return false;
+      return matchesScoreFilter(album);
     });
 
-    renderBandsSidebar(statusScoped, renderAlbumsPage);
+    renderBandsSidebar(statusAndScoreScoped, renderAlbumsPage);
 
     const normalized = currentQuery.trim().toLowerCase();
 
-    const filtered = statusScoped.filter((album) => {
+    const filtered = statusAndScoreScoped.filter((album) => {
       if (selectedBands.size > 0 && !selectedBands.has(album.artist)) return false;
       if (!normalized) return true;
       return (
@@ -1324,6 +1365,7 @@
         ? "para ouvir"
         : "registrado";
 
+    const scoreSuffix = currentScoreFilter !== "all" ? ` · ${getScoreFilterLabel()}` : "";
     const bandSuffix =
       selectedBands.size > 0
         ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda selecionada" : "bandas selecionadas"}`
@@ -1331,7 +1373,7 @@
 
     countEl.textContent = `${filtered.length} ${
       filtered.length === 1 ? `álbum ${singularFilterLabel}` : `álbuns ${filterLabel}`
-    }${bandSuffix}`;
+    }${scoreSuffix}${bandSuffix}`;
 
     const alphaRuler = document.getElementById("alpha-ruler");
 
@@ -1526,10 +1568,10 @@
 
     updateFilterCounts();
 
-    const statusScoped =
-      currentFilter === "all"
-        ? inRange
-        : inRange.filter((album) => getAlbumStatus(album) === currentFilter);
+    const statusScoped = inRange.filter((album) => {
+      if (currentFilter !== "all" && getAlbumStatus(album) !== currentFilter) return false;
+      return matchesScoreFilter(album);
+    });
 
     renderTimelineGenreFilters(statusScoped);
 
@@ -1547,12 +1589,13 @@
 
     const statusSuffix =
       currentFilter === "all" ? "" : ` · ${getStatusLabel(currentFilter)}`;
+    const scoreSuffix = currentScoreFilter === "all" ? "" : ` · ${getScoreFilterLabel()}`;
     const genreSuffix = currentGenre === "all" ? "" : ` · ${currentGenre}`;
     const bandSuffix =
       selectedBands.size > 0
         ? ` · ${selectedBands.size} ${selectedBands.size === 1 ? "banda" : "bandas"}`
         : "";
-    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${statusSuffix}${genreSuffix}${bandSuffix} · ${filtered.length} ${
+    summaryEl.textContent = `${TIMELINE_START_YEAR} — ${TIMELINE_END_YEAR}${statusSuffix}${scoreSuffix}${genreSuffix}${bandSuffix} · ${filtered.length} ${
       filtered.length === 1 ? "álbum" : "álbuns"
     }`;
 
@@ -1736,6 +1779,7 @@
       }
 
       wireBandsSidebarControls(renderAlbumsPage);
+      wireScoreFilterControl(renderAlbumsPage);
 
       const pills = document.querySelectorAll(".filter-pill");
       pills.forEach((pill) => {
@@ -1804,6 +1848,7 @@
         });
       }
       wireBandsSidebarControls(renderTimelinePage);
+      wireScoreFilterControl(renderTimelinePage);
       renderTimelinePage();
     }
   }
