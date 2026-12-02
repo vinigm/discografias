@@ -1,12 +1,21 @@
 (() => {
-  const ALBUM_RATINGS_STORAGE_KEY = "discografias:album-ratings:v1";
+  const GITHUB_OWNER = "vinigm";
+  const GITHUB_REPO = "discografias";
+  const GITHUB_BRANCH = "main";
+  const PROGRESS_PATH = "data/progress.json";
+
+  const ALBUM_RATINGS_V2_KEY = "discografias:album-ratings:v2";
+  const LEGACY_ALBUM_RATINGS_V1_KEY = "discografias:album-ratings:v1";
   const LEGACY_TRACK_RATINGS_KEY = "discografias:ratings:v1";
+  const MIGRATED_100_KEY = "discografias:migrated-100:v1";
   const STATUS_STORAGE_KEY = "discografias:status:v1";
+  const GH_TOKEN_STORAGE_KEY = "discografias:gh-token:v1";
 
   let albumsCatalog = [];
-  let savedAlbumRatings = loadStorageObject(ALBUM_RATINGS_STORAGE_KEY);
-  let legacyTrackRatings = loadStorageObject(LEGACY_TRACK_RATINGS_KEY);
+  let remoteProgress = { updatedAt: null, ratings: {}, statuses: {} };
+  let savedAlbumRatings = loadStorageObject(ALBUM_RATINGS_V2_KEY);
   let savedStatuses = loadStorageObject(STATUS_STORAGE_KEY);
+  let isSavingToGitHub = false;
 
   let currentFilter = "all";
   let currentQuery = "";
@@ -37,15 +46,92 @@
     }
   }
 
+  function getGitHubToken() {
+    try {
+      return (localStorage.getItem(GH_TOKEN_STORAGE_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function setGitHubToken(token) {
+    try {
+      const trimmed = String(token || "").trim();
+      if (trimmed) {
+        localStorage.setItem(GH_TOKEN_STORAGE_KEY, trimmed);
+      } else {
+        localStorage.removeItem(GH_TOKEN_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function migrateOldRatingsTo100() {
+    try {
+      if (localStorage.getItem(MIGRATED_100_KEY) === "1") return;
+    } catch {
+      return;
+    }
+
+    const legacyAlbum = loadStorageObject(LEGACY_ALBUM_RATINGS_V1_KEY);
+    const legacyTracks = loadStorageObject(LEGACY_TRACK_RATINGS_KEY);
+    let changed = false;
+
+    for (const album of albumsCatalog) {
+      if (Object.prototype.hasOwnProperty.call(savedAlbumRatings, album.id)) continue;
+
+      let oldScore = null;
+      if (Object.prototype.hasOwnProperty.call(legacyAlbum, album.id)) {
+        const v = legacyAlbum[album.id];
+        if (typeof v === "number" && Number.isFinite(v)) oldScore = v;
+      } else if (legacyTracks[album.id] && typeof legacyTracks[album.id] === "object") {
+        let sum = 0;
+        let count = 0;
+        for (const val of Object.values(legacyTracks[album.id])) {
+          if (typeof val === "number" && Number.isFinite(val)) {
+            sum += val;
+            count += 1;
+          }
+        }
+        if (count > 0) oldScore = sum / count;
+      }
+
+      if (typeof oldScore === "number") {
+        const scaled = oldScore <= 10 ? Math.round(oldScore * 10) : Math.round(oldScore);
+        savedAlbumRatings[album.id] = Math.min(100, Math.max(0, scaled));
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      saveStorageObject(ALBUM_RATINGS_V2_KEY, savedAlbumRatings);
+    }
+
+    try {
+      localStorage.setItem(MIGRATED_100_KEY, "1");
+    } catch {
+      // Ignore
+    }
+  }
+
+  function getDefaultAlbumStatus(album) {
+    if (album.status === "listening" || album.status === "want" || album.status === "listened") {
+      return album.status;
+    }
+    return "listened";
+  }
+
   function getAlbumStatus(album) {
     if (Object.prototype.hasOwnProperty.call(savedStatuses, album.id)) {
       const s = savedStatuses[album.id];
       if (s === "listened" || s === "listening" || s === "want") return s;
     }
-    if (album.status === "listening" || album.status === "want" || album.status === "listened") {
-      return album.status;
+    if (remoteProgress.statuses && Object.prototype.hasOwnProperty.call(remoteProgress.statuses, album.id)) {
+      const s = remoteProgress.statuses[album.id];
+      if (s === "listened" || s === "listening" || s === "want") return s;
     }
-    return "listened";
+    return getDefaultAlbumStatus(album);
   }
 
   function getStatusLabel(status) {
@@ -57,26 +143,7 @@
   function setAlbumStatus(albumId, status) {
     savedStatuses[albumId] = status;
     saveStorageObject(STATUS_STORAGE_KEY, savedStatuses);
-  }
-
-  function getLegacyTrackAverage(album) {
-    const overrides = legacyTrackRatings[album.id];
-    let sum = 0;
-    let count = 0;
-    for (const track of album.tracks || []) {
-      let val = null;
-      if (overrides && Object.prototype.hasOwnProperty.call(overrides, track.number)) {
-        val = overrides[track.number];
-      } else if (typeof track.rating === "number") {
-        val = track.rating;
-      }
-      if (typeof val === "number") {
-        sum += val;
-        count += 1;
-      }
-    }
-    if (count === 0) return null;
-    return Math.round((sum / count) * 10) / 10;
+    updateDirtyIndicator();
   }
 
   function getAlbumRating(album) {
@@ -84,24 +151,26 @@
       const val = savedAlbumRatings[album.id];
       return typeof val === "number" ? val : null;
     }
-    if (typeof album.rating === "number") {
-      return album.rating;
+    if (remoteProgress.ratings && Object.prototype.hasOwnProperty.call(remoteProgress.ratings, album.id)) {
+      const val = remoteProgress.ratings[album.id];
+      return typeof val === "number" ? val : null;
     }
-    return getLegacyTrackAverage(album);
+    if (typeof album.rating === "number") {
+      return album.rating <= 10 ? Math.round(album.rating * 10) : Math.round(album.rating);
+    }
+    return null;
   }
 
   function setAlbumRating(albumId, value) {
     savedAlbumRatings[albumId] = value;
-    saveStorageObject(ALBUM_RATINGS_STORAGE_KEY, savedAlbumRatings);
+    saveStorageObject(ALBUM_RATINGS_V2_KEY, savedAlbumRatings);
+    updateDirtyIndicator();
   }
 
   function clearAlbumRating(albumId) {
     savedAlbumRatings[albumId] = null;
-    saveStorageObject(ALBUM_RATINGS_STORAGE_KEY, savedAlbumRatings);
-    if (Object.prototype.hasOwnProperty.call(legacyTrackRatings, albumId)) {
-      delete legacyTrackRatings[albumId];
-      saveStorageObject(LEGACY_TRACK_RATINGS_KEY, legacyTrackRatings);
-    }
+    saveStorageObject(ALBUM_RATINGS_V2_KEY, savedAlbumRatings);
+    updateDirtyIndicator();
   }
 
   function parseRatingInput(raw) {
@@ -109,8 +178,8 @@
     if (trimmed === "") return null;
     const num = Number(trimmed);
     if (!Number.isFinite(num)) return undefined;
-    const clamped = Math.min(10, Math.max(0, num));
-    return Math.round(clamped * 10) / 10;
+    const clamped = Math.min(100, Math.max(0, num));
+    return Math.round(clamped);
   }
 
   function formatRating(value) {
@@ -124,6 +193,292 @@
       average: rating,
       totalCount: (album.tracks || []).length,
     };
+  }
+
+  function buildProgressPayload() {
+    const ratings = {};
+    const statuses = {};
+    for (const album of albumsCatalog) {
+      const rating = getAlbumRating(album);
+      if (typeof rating === "number") {
+        ratings[album.id] = rating;
+      }
+      const status = getAlbumStatus(album);
+      if (status !== getDefaultAlbumStatus(album)) {
+        statuses[album.id] = status;
+      }
+    }
+    return {
+      updatedAt: new Date().toISOString(),
+      ratings,
+      statuses,
+    };
+  }
+
+  function hasUnsavedChanges() {
+    const remoteRatings = remoteProgress.ratings || {};
+    const remoteStatuses = remoteProgress.statuses || {};
+    for (const album of albumsCatalog) {
+      const currentRating = getAlbumRating(album);
+      const savedRemoteRating =
+        Object.prototype.hasOwnProperty.call(remoteRatings, album.id) &&
+        typeof remoteRatings[album.id] === "number"
+          ? remoteRatings[album.id]
+          : null;
+      if (currentRating !== savedRemoteRating) return true;
+
+      const currentStatus = getAlbumStatus(album);
+      const savedRemoteStatus = Object.prototype.hasOwnProperty.call(remoteStatuses, album.id)
+        ? remoteStatuses[album.id]
+        : getDefaultAlbumStatus(album);
+      if (currentStatus !== savedRemoteStatus) return true;
+    }
+    return false;
+  }
+
+  function updateDirtyIndicator() {
+    const dot = document.getElementById("nav-save-dot");
+    if (!dot) return;
+    dot.hidden = !hasUnsavedChanges();
+  }
+
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function ensureTokenModal() {
+    let backdrop = document.getElementById("gh-token-modal");
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement("div");
+    backdrop.id = "gh-token-modal";
+    backdrop.className = "modal-backdrop";
+    backdrop.hidden = true;
+    backdrop.innerHTML = `
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gh-modal-title">
+        <h2 id="gh-modal-title" class="modal-title">Salvar direto no GitHub</h2>
+        <p class="modal-desc">
+          Cole um Personal Access Token do GitHub com permissão de <strong>Contents (Read and write)</strong> no repositório <code>${GITHUB_OWNER}/${GITHUB_REPO}</code>. Ele fica salvo apenas neste navegador.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Criar token &rarr;</a>
+        </p>
+        <input
+          type="password"
+          id="gh-token-input"
+          class="modal-input"
+          placeholder="github_pat_..."
+          autocomplete="off"
+        >
+        <p id="gh-modal-error" class="modal-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="gh-token-remove" class="btn-subtle" hidden>Remover token</button>
+          <div class="modal-actions-right">
+            <button type="button" id="gh-modal-cancel" class="btn-subtle">Cancelar</button>
+            <button type="button" id="gh-modal-confirm" class="btn-save">Salvar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) backdrop.hidden = true;
+    });
+
+    backdrop.querySelector("#gh-modal-cancel").addEventListener("click", () => {
+      backdrop.hidden = true;
+    });
+
+    backdrop.querySelector("#gh-token-remove").addEventListener("click", () => {
+      setGitHubToken("");
+      backdrop.querySelector("#gh-token-input").value = "";
+      backdrop.querySelector("#gh-token-remove").hidden = true;
+      backdrop.hidden = true;
+    });
+
+    return backdrop;
+  }
+
+  function openTokenModal({ errorMessage = "", triggerSaveAfter = false, triggerBtn = null } = {}) {
+    const backdrop = ensureTokenModal();
+    const input = backdrop.querySelector("#gh-token-input");
+    const errEl = backdrop.querySelector("#gh-modal-error");
+    const removeBtn = backdrop.querySelector("#gh-token-remove");
+    const confirmBtn = backdrop.querySelector("#gh-modal-confirm");
+
+    const existingToken = getGitHubToken();
+    input.value = existingToken;
+    removeBtn.hidden = !existingToken;
+
+    if (errorMessage) {
+      errEl.textContent = errorMessage;
+      errEl.hidden = false;
+    } else {
+      errEl.hidden = true;
+    }
+
+    confirmBtn.onclick = async () => {
+      const val = input.value.trim();
+      if (!val) {
+        errEl.textContent = "Cole um token válido do GitHub.";
+        errEl.hidden = false;
+        return;
+      }
+      setGitHubToken(val);
+      backdrop.hidden = true;
+      if (triggerSaveAfter) {
+        await saveProgressToGitHub(triggerBtn);
+      }
+    };
+
+    backdrop.hidden = false;
+    input.focus();
+    input.select();
+  }
+
+  async function saveProgressToGitHub(triggerBtn = null) {
+    if (isSavingToGitHub) return;
+
+    const token = getGitHubToken();
+    if (!token) {
+      openTokenModal({ triggerSaveAfter: true, triggerBtn });
+      return;
+    }
+
+    const navBtn = document.getElementById("nav-save-btn");
+    const buttons = [navBtn, triggerBtn].filter(Boolean);
+
+    isSavingToGitHub = true;
+    buttons.forEach((btn) => {
+      btn.disabled = true;
+      btn.dataset.originalLabel = btn.dataset.originalLabel || btn.textContent.trim();
+      btn.textContent = "Salvando...";
+    });
+
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PROGRESS_PATH}`;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+
+    try {
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GITHUB_BRANCH)}`, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
+
+      if (getRes.status === 401 || getRes.status === 403) {
+        throw new Error("AUTH_ERROR");
+      }
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      const payload = buildProgressPayload();
+      const jsonText = JSON.stringify(payload, null, 2) + "\n";
+
+      const putBody = {
+        message: "Atualizar notas e status dos albuns",
+        content: toBase64Utf8(jsonText),
+        branch: GITHUB_BRANCH,
+      };
+      if (sha) putBody.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(putBody),
+      });
+
+      if (putRes.status === 401 || putRes.status === 403) {
+        throw new Error("AUTH_ERROR");
+      }
+      if (!putRes.ok) {
+        const errBody = await putRes.text();
+        throw new Error(`HTTP ${putRes.status}: ${errBody}`);
+      }
+
+      remoteProgress = payload;
+      updateDirtyIndicator();
+
+      buttons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.add("is-saved");
+        btn.textContent = "Salvo!";
+      });
+
+      setTimeout(() => {
+        restoreSaveButtons(buttons);
+      }, 2200);
+    } catch (error) {
+      console.error(error);
+      restoreSaveButtons(buttons);
+      if (error && error.message === "AUTH_ERROR") {
+        openTokenModal({
+          errorMessage: "Token inválido ou sem permissão de escrita em Contents neste repositório.",
+          triggerSaveAfter: true,
+          triggerBtn,
+        });
+      } else {
+        buttons.forEach((btn) => {
+          btn.classList.add("is-error");
+          btn.textContent = "Erro ao salvar";
+        });
+        setTimeout(() => {
+          buttons.forEach((btn) => btn.classList.remove("is-error"));
+          restoreSaveButtons(buttons);
+        }, 2500);
+      }
+    } finally {
+      isSavingToGitHub = false;
+    }
+  }
+
+  function restoreSaveButtons(buttons) {
+    buttons.forEach((btn) => {
+      btn.disabled = false;
+      btn.classList.remove("is-saved");
+      if (btn.id === "nav-save-btn") {
+        btn.innerHTML = `<span id="nav-save-dot" class="save-dot"${hasUnsavedChanges() ? "" : " hidden"}></span>Salvar`;
+      } else {
+        btn.textContent = "Salvar";
+      }
+    });
+  }
+
+  function setupGlobalSaveControls() {
+    const nav = document.querySelector(".site-nav");
+    if (nav && !document.getElementById("nav-save-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nav-save-btn";
+      btn.className = "nav-save-btn";
+      btn.title = "Salvar notas e status no GitHub";
+      btn.innerHTML = `<span id="nav-save-dot" class="save-dot"${hasUnsavedChanges() ? "" : " hidden"}></span>Salvar`;
+      btn.addEventListener("click", () => saveProgressToGitHub(null));
+      nav.appendChild(btn);
+    }
+
+    const footerInner = document.querySelector(".footer-inner");
+    if (footerInner && !document.getElementById("footer-token-btn")) {
+      const tokenBtn = document.createElement("button");
+      tokenBtn.type = "button";
+      tokenBtn.id = "footer-token-btn";
+      tokenBtn.className = "footer-token-btn";
+      tokenBtn.textContent = "Configurar token GitHub";
+      tokenBtn.addEventListener("click", () => openTokenModal({ triggerSaveAfter: false }));
+      footerInner.appendChild(tokenBtn);
+    }
   }
 
   function computeTotalMinutes(tracks) {
@@ -218,19 +573,19 @@
         <div class="score-box">
           <div class="score-label-group">
             <label class="score-label" for="rating-${escapeHtml(album.id)}">Nota do álbum</label>
-            <span class="score-progress">de 0 a 10</span>
+            <span class="score-progress">de 0 a 100</span>
           </div>
           <div class="score-value">
             <input
               id="rating-${escapeHtml(album.id)}"
               type="text"
-              inputmode="decimal"
+              inputmode="numeric"
               class="album-rating-input${formattedRating !== "" ? " has-value" : ""}"
               value="${formattedRating}"
               placeholder="—"
-              aria-label="Nota de 0 a 10 para o álbum ${escapeHtml(album.title)}"
+              aria-label="Nota de 0 a 100 para o álbum ${escapeHtml(album.title)}"
             >
-            <span class="score-scale">/ 10</span>
+            <span class="score-scale">/ 100</span>
           </div>
         </div>
       </div>
@@ -247,10 +602,10 @@
         </ol>
 
         <div class="card-toolbar">
-          <span class="save-hint" data-save-hint>Nota salva neste navegador</span>
+          <span class="save-hint" data-save-hint>Clique em Salvar para sincronizar no GitHub</span>
           <div class="toolbar-actions">
-            <button type="button" class="btn-subtle" data-action="copy-json">Copiar JSON</button>
             <button type="button" class="btn-subtle" data-action="clear-ratings">Limpar nota</button>
+            <button type="button" class="btn-save" data-action="save-github">Salvar</button>
           </div>
         </div>
       </div>
@@ -259,12 +614,12 @@
     const saveHintEl = card.querySelector("[data-save-hint]");
     let saveTimer = null;
 
-    function flashSaved(msg = "Nota salva automaticamente") {
+    function flashSaved(msg = "Alteração pronta — clique em Salvar") {
       saveHintEl.textContent = msg;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
-        saveHintEl.textContent = "Nota salva neste navegador";
-      }, 1800);
+        saveHintEl.textContent = "Clique em Salvar para sincronizar no GitHub";
+      }, 2200);
     }
 
     card.querySelectorAll(".status-btn").forEach((btn) => {
@@ -313,8 +668,9 @@
           event.preventDefault();
           const parsed = parseRatingInput(ratingInput.value);
           const base = typeof parsed === "number" ? parsed : 0;
-          const delta = event.key === "ArrowUp" ? 0.5 : -0.5;
-          const next = Math.min(10, Math.max(0, Math.round((base + delta) * 10) / 10));
+          const step = event.shiftKey ? 5 : 1;
+          const delta = event.key === "ArrowUp" ? step : -step;
+          const next = Math.min(100, Math.max(0, base + delta));
           ratingInput.value = formatRating(next);
           setAlbumRating(album.id, next);
           ratingInput.classList.add("has-value");
@@ -325,22 +681,10 @@
       });
     }
 
-    const copyBtn = card.querySelector('[data-action="copy-json"]');
-    copyBtn.addEventListener("click", async () => {
-      const payload = JSON.stringify(buildExportCatalog(), null, 2);
-      try {
-        await navigator.clipboard.writeText(payload);
-        const original = copyBtn.textContent;
-        copyBtn.textContent = "JSON copiado!";
-        copyBtn.classList.add("is-copied");
-        setTimeout(() => {
-          copyBtn.textContent = original;
-          copyBtn.classList.remove("is-copied");
-        }, 2000);
-      } catch {
-        window.prompt("Copie o JSON atualizado para salvar em data/albums.json:", payload);
-      }
-    });
+    const saveBtn = card.querySelector('[data-action="save-github"]');
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => saveProgressToGitHub(saveBtn));
+    }
 
     const clearBtn = card.querySelector('[data-action="clear-ratings"]');
     clearBtn.addEventListener("click", () => {
@@ -380,7 +724,7 @@
             <span class="eyebrow">${escapeHtml(statusLabel)}</span>
             <a href="albuns.html" class="back-link">&larr; Voltar para Álbuns</a>
           </div>
-          <p class="section-subtitle">Dê uma nota de 0 a 10 para o álbum — marque como <strong>Ouvindo</strong> para manter na página Ouvindo agora.</p>
+          <p class="section-subtitle">Dê uma nota de 0 a 100 para o álbum — marque como <strong>Ouvindo</strong> para manter na página Ouvindo agora.</p>
         `;
       }
       document.title = `${targetAlbum.title} — ${targetAlbum.artist} · Discografias`;
@@ -396,7 +740,7 @@
         listeningAlbums.length > 0
           ? `${listeningAlbums.length} ${
               listeningAlbums.length === 1 ? "álbum na fila" : "álbuns na fila"
-            } · dê uma nota de 0 a 10 para o álbum e marque como Escutado ao finalizar.`
+            } · dê uma nota de 0 a 100 para o álbum e marque como Escutado ao finalizar.`
           : 'Nenhum álbum marcado como "Ouvindo agora".';
       introSection.innerHTML = `
         <span class="eyebrow">Ouvindo agora</span>
@@ -548,8 +892,8 @@
           </div>
           <div class="big-number-footer">
             <div>
-              <span class="big-number-score">${bestBand.average.toFixed(1)}</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score">${formatRating(bestBand.average)}</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">média</span>
           </div>
@@ -567,7 +911,7 @@
           <div class="big-number-footer">
             <div>
               <span class="big-number-score is-empty">—</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">média</span>
           </div>
@@ -587,8 +931,8 @@
           </div>
           <div class="big-number-footer">
             <div>
-              <span class="big-number-score">${bestAlbum.average.toFixed(1)}</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score">${formatRating(bestAlbum.average)}</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">nota do álbum</span>
           </div>
@@ -606,7 +950,7 @@
           <div class="big-number-footer">
             <div>
               <span class="big-number-score is-empty">—</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">nota final</span>
           </div>
@@ -625,8 +969,8 @@
           </div>
           <div class="big-number-footer">
             <div>
-              <span class="big-number-score">${bestGenre.average.toFixed(1)}</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score">${formatRating(bestGenre.average)}</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">média</span>
           </div>
@@ -644,7 +988,7 @@
           <div class="big-number-footer">
             <div>
               <span class="big-number-score is-empty">—</span>
-              <span class="big-number-score-scale">/ 10</span>
+              <span class="big-number-score-scale">/ 100</span>
             </div>
             <span class="big-number-meta">média</span>
           </div>
@@ -672,8 +1016,8 @@
         </div>
         <div class="big-number-footer">
           <div>
-            <span class="big-number-score${overallAvg === null ? " is-empty" : ""}">${overallAvg === null ? "—" : overallAvg.toFixed(1)}</span>
-            <span class="big-number-score-scale">/ 10</span>
+            <span class="big-number-score${overallAvg === null ? " is-empty" : ""}">${overallAvg === null ? "—" : formatRating(overallAvg)}</span>
+            <span class="big-number-score-scale">/ 100</span>
           </div>
           <span class="big-number-meta">média</span>
         </div>
@@ -696,7 +1040,7 @@
       `;
     } else {
       genreStats.forEach((genre, idx) => {
-        const widthPct = Math.min(100, Math.max(0, genre.average * 10));
+        const widthPct = Math.min(100, Math.max(0, genre.average));
         const row = document.createElement("a");
         row.className = "ranking-row";
         row.href = `linha-do-tempo.html?genre=${encodeURIComponent(genre.name)}`;
@@ -711,7 +1055,7 @@
               <div class="ranking-bar-fill" style="width: ${widthPct}%"></div>
             </div>
           </div>
-          <span class="ranking-score">${genre.average.toFixed(1)}</span>
+          <span class="ranking-score">${formatRating(genre.average)}</span>
         `;
         genreListEl.appendChild(row);
       });
@@ -731,7 +1075,7 @@
       `;
     } else {
       bandStats.forEach((band, idx) => {
-        const widthPct = Math.min(100, Math.max(0, band.average * 10));
+        const widthPct = Math.min(100, Math.max(0, band.average));
         const row = document.createElement("a");
         row.className = "ranking-row";
         row.href = `albuns.html?q=${encodeURIComponent(band.name)}`;
@@ -746,7 +1090,7 @@
               <div class="ranking-bar-fill" style="width: ${widthPct}%"></div>
             </div>
           </div>
-          <span class="ranking-score">${band.average.toFixed(1)}</span>
+          <span class="ranking-score">${formatRating(band.average)}</span>
         `;
         bandListEl.appendChild(row);
       });
@@ -773,7 +1117,7 @@
               <span class="top-album-title">${escapeHtml(item.album.title)}</span>
               <span class="top-album-artist">${escapeHtml(item.album.artist)} · ${item.album.year}</span>
             </div>
-            <span class="top-album-score">${item.average.toFixed(1)}</span>
+            <span class="top-album-score">${formatRating(item.average)}</span>
           `;
           topAlbumsListEl.appendChild(row);
         });
@@ -806,10 +1150,10 @@
     tile.title = `${album.title} — ${album.artist} (${album.year})`;
     tile.setAttribute(
       "aria-label",
-      `${album.title} de ${album.artist} (${album.year}) — Nota final: ${average === null ? "sem nota" : `${average.toFixed(1)} de 10`}`
+      `${album.title} de ${album.artist} (${album.year}) — Nota final: ${average === null ? "sem nota" : `${formatRating(average)} de 100`}`
     );
 
-    const scoreNum = average === null ? "—" : average.toFixed(1);
+    const scoreNum = average === null ? "—" : formatRating(average);
     const emptyClass = average === null ? " is-empty" : "";
 
     const caption = album.year ? `${album.year} - ${album.title}` : album.title;
@@ -826,7 +1170,7 @@
       </div>
       <div class="tile-score">
         <span class="tile-score-number${emptyClass}">${scoreNum}</span>
-        <span class="tile-score-scale">/ 10</span>
+        <span class="tile-score-scale">/ 100</span>
       </div>
     `;
 
@@ -1127,7 +1471,7 @@
   function renderTimelineAlbumCard(album) {
     const { average } = computeAlbumScore(album);
     const scoreMarkup =
-      average !== null ? `<span class="timeline-album-score">${average.toFixed(1)}</span>` : "";
+      average !== null ? `<span class="timeline-album-score">${formatRating(average)}</span>` : "";
 
     const link = document.createElement("a");
     link.className = "timeline-album-card";
@@ -1308,9 +1652,23 @@
 
   async function init() {
     try {
-      const response = await fetch("data/albums.json", { cache: "no-store" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      albumsCatalog = await response.json();
+      const [albumsRes, progressRes] = await Promise.all([
+        fetch("data/albums.json", { cache: "no-store" }),
+        fetch(PROGRESS_PATH, { cache: "no-store" }).catch(() => null),
+      ]);
+      if (!albumsRes.ok) throw new Error(`HTTP ${albumsRes.status}`);
+      albumsCatalog = await albumsRes.json();
+
+      if (progressRes && progressRes.ok) {
+        const parsed = await progressRes.json();
+        if (parsed && typeof parsed === "object") {
+          remoteProgress = {
+            updatedAt: parsed.updatedAt || null,
+            ratings: parsed.ratings && typeof parsed.ratings === "object" ? parsed.ratings : {},
+            statuses: parsed.statuses && typeof parsed.statuses === "object" ? parsed.statuses : {},
+          };
+        }
+      }
     } catch (error) {
       const target =
         document.getElementById("featured-album") ||
@@ -1323,6 +1681,9 @@
       console.error(error);
       return;
     }
+
+    migrateOldRatingsTo100();
+    setupGlobalSaveControls();
 
     const page = document.body.dataset.page;
     if (page === "dashboard") {
