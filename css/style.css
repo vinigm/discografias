@@ -1624,84 +1624,27 @@ a.ranking-row:hover {
   text-decoration: underline;
 }
 
-/* Top rated albums list */
+/* Evaluated albums timeline inside Início card */
 .top-albums-card {
   margin-top: 20px;
 }
 
-.top-albums-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
+.dashboard-timeline {
+  margin-top: 4px;
 }
 
-.top-album-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  text-decoration: none;
-  color: inherit;
-  background: var(--bg);
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+.dashboard-timeline .timeline-decade {
+  padding-bottom: 20px;
 }
 
-.top-album-row:hover {
-  border-color: #d0d0d0;
-  background: var(--surface);
+.dashboard-timeline .timeline-decade:last-child {
+  padding-bottom: 0;
 }
 
-.top-album-rank {
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
-  width: 18px;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.top-album-cover {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.top-album-info {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.top-album-title {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.top-album-artist {
-  font-size: 0.76rem;
-  color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.top-album-score {
-  font-size: 0.94rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.dashboard-timeline .timeline-album-score {
   color: var(--accent);
-  white-space: nowrap;
+  background: var(--accent-soft);
+  border-color: transparent;
 }
 
 /* Timeline (Linha do Tempo: 1900 — 2026) */

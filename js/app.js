@@ -1199,30 +1199,89 @@
       });
     }
 
-    // Render Top Rated Albums section (shown when >= 1 album has ratings)
+    // Render Evaluated Albums section in Timeline format (decade -> year -> compact chips)
     if (topAlbumsSection && topAlbumsListEl && topAlbumsMetaEl) {
-      if (sortedRatedAlbums.length === 0) {
+      if (ratedAlbums.length === 0) {
         topAlbumsSection.hidden = true;
       } else {
         topAlbumsSection.hidden = false;
-        topAlbumsMetaEl.textContent = `${sortedRatedAlbums.length} ${
-          sortedRatedAlbums.length === 1 ? "álbum" : "álbuns"
-        } ordenados por nota`;
+        const years = ratedAlbums
+          .map((item) => Number(item.album.year))
+          .filter(Number.isFinite);
+        const spanText =
+          years.length > 0 && Math.min(...years) !== Math.max(...years)
+            ? ` · ${Math.min(...years)} — ${Math.max(...years)}`
+            : years.length > 0
+            ? ` · ${years[0]}`
+            : "";
+        topAlbumsMetaEl.textContent = `${ratedAlbums.length} ${
+          ratedAlbums.length === 1 ? "álbum" : "álbuns"
+        }${spanText}`;
+
+        const decadeMap = new Map();
+        ratedAlbums
+          .map((item) => item.album)
+          .sort(
+            (a, b) =>
+              Number(a.year || 0) - Number(b.year || 0) ||
+              a.artist.localeCompare(b.artist, "pt-BR", { sensitivity: "base" }) ||
+              a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" })
+          )
+          .forEach((album) => {
+            const year = Number(album.year);
+            const decStart = Number.isFinite(year) ? Math.floor(year / 10) * 10 : 0;
+            if (!decadeMap.has(decStart)) decadeMap.set(decStart, []);
+            decadeMap.get(decStart).push(album);
+          });
+
+        const sortedDecades = Array.from(decadeMap.keys()).sort((a, b) => a - b);
         topAlbumsListEl.innerHTML = "";
-        sortedRatedAlbums.forEach((item, idx) => {
-          const row = document.createElement("a");
-          row.className = "top-album-row";
-          row.href = `ouvindo-agora.html?album=${encodeURIComponent(item.album.id)}`;
-          row.innerHTML = `
-            <span class="top-album-rank">${idx + 1}</span>
-            <img src="${escapeHtml(item.album.cover)}" alt="" class="top-album-cover" loading="lazy">
-            <div class="top-album-info">
-              <span class="top-album-title">${escapeHtml(item.album.title)}</span>
-              <span class="top-album-artist">${escapeHtml(item.album.artist)} · ${item.album.year}</span>
+
+        sortedDecades.forEach((decStart) => {
+          const decAlbums = decadeMap.get(decStart);
+          const decEnd = Math.min(decStart + 9, TIMELINE_END_YEAR);
+          const label = decStart > 0 ? `${decStart}–${decEnd}` : "Sem ano";
+
+          const section = document.createElement("section");
+          section.className = "timeline-decade has-albums";
+          section.innerHTML = `
+            <span class="decade-node" aria-hidden="true"></span>
+            <div class="decade-header">
+              <h3 class="decade-title">${escapeHtml(label)}</h3>
+              <span class="decade-meta">${decAlbums.length} ${decAlbums.length === 1 ? "álbum" : "álbuns"}</span>
             </div>
-            <span class="top-album-score">${formatRating(item.average)}</span>
           `;
-          topAlbumsListEl.appendChild(row);
+
+          const yearMap = new Map();
+          decAlbums.forEach((album) => {
+            const y = Number(album.year) || "—";
+            if (!yearMap.has(y)) yearMap.set(y, []);
+            yearMap.get(y).push(album);
+          });
+
+          const yearsWrap = document.createElement("div");
+          yearsWrap.className = "decade-years";
+
+          for (const [year, yearAlbums] of yearMap.entries()) {
+            const yearRow = document.createElement("div");
+            yearRow.className = "timeline-year-row";
+
+            const yearLabel = document.createElement("div");
+            yearLabel.className = "timeline-year-label";
+            yearLabel.textContent = String(year);
+            yearRow.appendChild(yearLabel);
+
+            const itemsWrap = document.createElement("div");
+            itemsWrap.className = "timeline-year-items";
+            yearAlbums.forEach((album) => {
+              itemsWrap.appendChild(renderTimelineAlbumCard(album));
+            });
+            yearRow.appendChild(itemsWrap);
+            yearsWrap.appendChild(yearRow);
+          }
+
+          section.appendChild(yearsWrap);
+          topAlbumsListEl.appendChild(section);
         });
       }
     }
