@@ -46679,5 +46679,455 @@
         "rating": null
       }
     ]
+  },
+  {
+    "id": "polyphia-muse-2014",
+    "title": "Muse",
+    "artist": "Polyphia",
+    "year": 2014,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-muse.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "87",
+        "duration": "4:47",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Sweet Tea (feat. Aaron Marshall)",
+        "duration": "4:20",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Champagne (feat. Nick Johnston)",
+        "duration": "4:25",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Aviator (feat. Jason Richardson)",
+        "duration": "4:16",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "The Jungle (feat. Jakub Zytecki)",
+        "duration": "3:48",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Memory",
+        "duration": "3:37",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Mood Swing",
+        "duration": "3:53",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Hourglass (feat. Nick Sampson)",
+        "duration": "4:13",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "James Franco",
+        "duration": "3:16",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Baditude (feat. Mario Camarena & Erick Hansel)",
+        "duration": "3:34",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Finale",
+        "duration": "4:50",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "polyphia-renaissance-2016",
+    "title": "Renaissance",
+    "artist": "Polyphia",
+    "year": 2016,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-renaissance.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Culture Shock",
+        "duration": "4:42",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Light",
+        "duration": "3:51",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Florence",
+        "duration": "3:10",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Nightmare",
+        "duration": "4:07",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Storm",
+        "duration": "3:29",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Bittersweet",
+        "duration": "3:53",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Symmetry",
+        "duration": "1:57",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "Ivory",
+        "duration": "3:06",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Paradise",
+        "duration": "4:16",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Amour",
+        "duration": "3:42",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Crush",
+        "duration": "4:01",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "Euphoria",
+        "duration": "4:16",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "polyphia-the-most-hated-2017",
+    "title": "The Most Hated",
+    "artist": "Polyphia",
+    "year": 2017,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-the-most-hated.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Loud",
+        "duration": "3:58",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Icronic",
+        "duration": "3:51",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Goose",
+        "duration": "4:15",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "40Oz",
+        "duration": "3:54",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Crosty",
+        "duration": "3:06",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "The Worst",
+        "duration": "4:06",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "polyphia-new-levels-new-devils-2018",
+    "title": "New Levels New Devils",
+    "artist": "Polyphia",
+    "year": 2018,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-new-levels-new-devils.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Nasty (feat. Jason Richardson)",
+        "duration": "4:40",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "O.D.",
+        "duration": "3:22",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "Death Note (feat. Ichika)",
+        "duration": "3:40",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Bad",
+        "duration": "3:55",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "Drown (feat. Mateus Asato)",
+        "duration": "3:54",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Saucy",
+        "duration": "3:05",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "Yas (feat. Mario Camarena & Erick Hansel)",
+        "duration": "3:23",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "So Strange (feat. Cuco)",
+        "duration": "4:00",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Rich Kids (feat. Yvette Young)",
+        "duration": "3:22",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "G.O.A.T.",
+        "duration": "3:36",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "polyphia-remember-that-you-will-die-2022",
+    "title": "Remember That You Will Die",
+    "artist": "Polyphia",
+    "year": 2022,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-remember-that-you-will-die.jpg",
+    "status": "want",
+    "featured": false,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "Genesis (feat. Brasstracks)",
+        "duration": "3:15",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "Playing God",
+        "duration": "3:26",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "The Audacity (feat. Anomalie)",
+        "duration": "2:24",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "Reverie",
+        "duration": "4:03",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "ABC (feat. Sophia Black)",
+        "duration": "2:32",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "Memento Mori (feat. Killstation)",
+        "duration": "2:44",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "F**k Around and Find Out (feat. $NOT)",
+        "duration": "2:31",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "All Falls Apart",
+        "duration": "1:20",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "Neurotica",
+        "duration": "3:15",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "Chimera (feat. Lil West)",
+        "duration": "3:57",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "Bloodbath (feat. Chino Moreno)",
+        "duration": "3:51",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "Ego Death (feat. Steve Vai)",
+        "duration": "5:50",
+        "rating": null
+      }
+    ]
+  },
+  {
+    "id": "polyphia-be-not-afraid-2026",
+    "title": "BE NOT AFRAID",
+    "artist": "Polyphia",
+    "year": 2026,
+    "genre": "Progressive Rock",
+    "cover": "assets/covers/polyphia-be-not-afraid.jpg",
+    "status": "listening",
+    "featured": true,
+    "tracks": [
+      {
+        "number": 1,
+        "title": "LET THERE BE LIGHT",
+        "duration": "4:52",
+        "rating": null
+      },
+      {
+        "number": 2,
+        "title": "WITH EYES TO SEE",
+        "duration": "4:05",
+        "rating": null
+      },
+      {
+        "number": 3,
+        "title": "SCREWTAPE",
+        "duration": "2:34",
+        "rating": null
+      },
+      {
+        "number": 4,
+        "title": "POWER IN THE BLOOD",
+        "duration": "3:39",
+        "rating": null
+      },
+      {
+        "number": 5,
+        "title": "THEY KNOW NOT WHAT THEY DO",
+        "duration": "3:56",
+        "rating": null
+      },
+      {
+        "number": 6,
+        "title": "MARK OF THE BEAST",
+        "duration": "4:29",
+        "rating": null
+      },
+      {
+        "number": 7,
+        "title": "CAN YOU FEEL IT",
+        "duration": "3:04",
+        "rating": null
+      },
+      {
+        "number": 8,
+        "title": "NEAR DEATH",
+        "duration": "2:12",
+        "rating": null
+      },
+      {
+        "number": 9,
+        "title": "J-BOMB",
+        "duration": "4:10",
+        "rating": null
+      },
+      {
+        "number": 10,
+        "title": "DENY THE FLESH",
+        "duration": "5:11",
+        "rating": null
+      },
+      {
+        "number": 11,
+        "title": "DEVIL GET BEHIND ME",
+        "duration": "3:04",
+        "rating": null
+      },
+      {
+        "number": 12,
+        "title": "FEAR GOD",
+        "duration": "4:59",
+        "rating": null
+      }
+    ]
   }
 ]
